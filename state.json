@@ -260,8 +260,26 @@
       "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
       "date": "20270108",
       "status": "watching"
+    },
+    "5a16382fa4197019": {
+      "movie": "Dune",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "20261207",
+      "status": "watching"
+    },
+    "6e3a6f98d868ec81": {
+      "movie": "Dune: Part Two",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
+      "date": "20261207",
+      "status": "watching"
+    },
+    "7484ec586435cadf": {
+      "movie": "Werwulf",
+      "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
+      "date": "20270111",
+      "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-03T05:01:20+05:30",
+  "last_commit_at": "2026-12-03T05:16:06+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30"
 }
