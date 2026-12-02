@@ -217,7 +217,7 @@
       "movie": "Avengers: Doomsday",
       "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
       "date": "20261220",
-      "status": "open",
+      "status": "watching",
       "notified_venues": [
         "PVR: Cinemagic, Unity One Elegante, NSP, Pitampura"
       ],
@@ -234,8 +234,34 @@
       "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
       "date": "20261222",
       "status": "watching"
+    },
+    "a51637254b8747e4": {
+      "movie": "Dune",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "20261206",
+      "status": "open",
+      "notified_venues": [
+        "Cinepolis: Pacific NSP2, Delhi"
+      ],
+      "notified_at": "2026-12-03T05:01:11+05:30"
+    },
+    "7d75382180a8eb3b": {
+      "movie": "Dune: Part Two",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
+      "date": "20261206",
+      "status": "open",
+      "notified_venues": [
+        "Cinepolis: Pacific NSP2, Delhi"
+      ],
+      "notified_at": "2026-12-03T05:01:17+05:30"
+    },
+    "1655722f155b91cc": {
+      "movie": "Werwulf",
+      "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
+      "date": "20270108",
+      "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-03T03:46:26+05:30",
+  "last_commit_at": "2026-12-03T05:01:20+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30"
 }
