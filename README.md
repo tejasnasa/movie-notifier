@@ -32,10 +32,14 @@ schedule by a free GitHub Actions job, delivered by [Resend](https://resend.com)
     label matches a target theater's format hint (e.g. `IMAX Priya` → IMAX,
     `NSP Elegante (PXL)` → PXL). A check costs 1–3 requests instead of
     base + every variant.
-  - **Runs are sharded.** `MAX_CHECKS_PER_RUN` (default 6) splits the due
-    checks across the 15-minute runs, so a 21-check watchlist is covered in
-    ~4 runs instead of firing ~100 requests in one go. Requests are also
-    paced (`BMS_REQUEST_DELAY`, default 2.5s) and a 429 gets one 30s backoff.
+  - **One paced pass per run.** Every due check runs in the same date-sorted
+    pass, near-term dates first. Requests are paced at `BMS_REQUEST_DELAY`
+    (default 4s ≈ 15 requests/minute), so a ~33-check watchlist finishes in a
+    few minutes every 15-minute run instead of taking 6 runs. If a 429
+    interrupts the pass, the next run resumes at the check that stopped
+    rather than replaying the first ones. `MAX_CHECKS_PER_RUN` (default 40)
+    only caps a run if the watchlist grows beyond it; the remainder continues
+    next run.
   - Why not read the SSR HTML instead? Its embedded venue list is partial
     (the server prerender truncates; the page fetches the rest client-side),
     so using it could hide an opening. The API list is complete.
@@ -58,9 +62,11 @@ schedule by a free GitHub Actions job, delivered by [Resend](https://resend.com)
   - `status=open` — your filter matches (or no filter set) → final email.
   - Broken site / failed checks → one failure email per *new* error signature,
     never hourly spam.
-  - **Consecutive Cloudflare blocks are visible.** The run tracks the streak
-    in `state.json`; after `CLOUDFLARE_ALERT_AFTER` (default 3) blocked runs
-    in a row it sends an alert email and exits nonzero, so a silently
+  - **Consecutive Cloudflare blocks are visible.** A tail-end 429 (most
+    checks done, cursor resumes the rest) does not count. The run tracks a
+    streak of runs that lost more than half their checks in `state.json`;
+    after `CLOUDFLARE_ALERT_AFTER` (default 3) it sends an alert email and
+    exits nonzero, so a silently
     skipped monitor can't stay green forever.
 - `state.json` in the repo root remembers status per monitor config
   (movie+city+date+theater hash), so alerts fire exactly-once. A no-op

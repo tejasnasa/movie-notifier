@@ -10,6 +10,9 @@ state.json layout (committed back to the repo from Actions):
     "consecutive_blocks": 0, "alerted": false,
     "last_blocked_at": "<iso>", "last_ok_at": "<iso>"
   },
+  "rotation": {                  // first unprocessed check after a 429/cap
+    "next": {"url": "...", "date": "YYYY-MM-DD"}
+  },
   "monitors": {
     "<config-hash>": {
       "movie": "...", "city": "...", "date": "...", "theater": "...",

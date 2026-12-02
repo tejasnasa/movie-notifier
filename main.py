@@ -350,10 +350,11 @@ def blocked_email(count: int) -> tuple[str, str]:
   <h1 style="font-size:19px;margin:0 0 10px">⚠️ BookMyShow checks are being blocked</h1>
   <p>Cloudflare has rate-limited or challenged this runner for <b>{count} consecutive runs</b>,
   so those runs skipped their ticket checks.</p>
-  <p>Each check fetches the base event plus only the format variants your theaters need,
-  and runs are sharded to stay inside the request budget. If this keeps happening, the
-  runner IP is being throttled: consider lowering <code>MAX_CHECKS_PER_RUN</code>, raising
-  <code>BMS_REQUEST_DELAY</code>, or moving the monitor to a self-hosted runner.</p>"""
+  <p>Each check fetches the base event plus only the format variants your theaters need.
+  A run checks everything due in one paced pass and resumes at the skipped check after
+  a throttle, so near-term dates are covered first. If this keeps happening, the runner
+  IP is being throttled: consider raising <code>BMS_REQUEST_DELAY</code>, lowering
+  <code>MAX_CHECKS_PER_RUN</code>, or moving the monitor to a self-hosted runner.</p>"""
     return f"⚠️ movie-notifier: Cloudflare blocked {count} runs in a row", _wrap(inner)
 
 
@@ -409,33 +410,55 @@ def handle_cloudflare(state: dict, blocked: bool, cfg: dict, log) -> tuple[bool,
     return True, visible
 
 
-def checks_for_this_run(checks: list, log) -> list:
-    """Shard checks across runs so one run never exhausts the request budget.
+def _rotation_ref(check: tuple) -> dict:
+    target, iso_date = check
+    return {"url": target["url"], "date": iso_date}
 
-    With the 15-minute cron and the default limit of 6, a 21-check watchlist
-    is covered in ~4 runs (about an hour) instead of firing ~100 requests per
-    run. The shard advances with GitHub's run number so it cannot get stuck on
-    one shard when runs arrive at a fixed minute; local runs fall back to wall
-    clock. State dedupe keeps repeated or skipped shards harmless.
+
+def plan_checks(checks: list, state: dict, log) -> tuple[list, int]:
+    """Choose this run's checks and where they start in the date-sorted list.
+
+    Everything due normally runs in one paced pass. If a previous run was
+    blocked part-way, the persisted cursor resumes at the first unprocessed
+    check instead of starting over. Only when the watchlist exceeds
+    MAX_CHECKS_PER_RUN does a run stop early and continue in the next run
+    (without wrapping, so nothing is double-checked before the cycle restarts).
     """
-    limit = _env_int("MAX_CHECKS_PER_RUN", 6)
-    if limit <= 0 or len(checks) <= limit:
-        return checks
-    shards = (len(checks) + limit - 1) // limit
-    run_number = (os.getenv("GITHUB_RUN_NUMBER") or "").strip()
-    if run_number.isdigit():
-        shard = int(run_number) % shards
-        basis = f"run #{run_number}"
-    else:
-        period_minutes = max(1, _env_int("POLL_INTERVAL_MINUTES", 15))
-        shard = int(time.time() // (period_minutes * 60)) % shards
-        basis = f"clock, every {period_minutes} min"
-    selected = checks[shard::shards]
-    log(
-        f"request budget: checking shard {shard + 1}/{shards} "
-        f"({len(selected)} of {len(checks)} checks; rotates by {basis})"
-    )
-    return selected
+    if not checks:
+        return [], 0
+    start = 0
+    rotation = state.get("rotation")
+    if isinstance(rotation, dict):
+        ref = rotation.get("next")
+        if isinstance(ref, dict):
+            for index, check in enumerate(checks):
+                target, iso_date = check
+                if target["url"] == ref.get("url") and iso_date == ref.get("date"):
+                    start = index
+                    break
+    limit = _env_int("MAX_CHECKS_PER_RUN", 40)
+    remaining = len(checks) - start
+    take = remaining if limit <= 0 else min(limit, remaining)
+    selected = checks[start:start + take]
+    if start:
+        log(f"request budget: resuming at check {start + 1}/{len(checks)} ({len(selected)} queued)")
+    elif take < len(checks):
+        log(f"request budget: checking {take}/{len(checks)}; the rest continue next run")
+    return selected, start
+
+
+def _set_rotation(state: dict, checks: list, index: int) -> bool:
+    """Persist the first unprocessed check (or clear the cursor at cycle end)."""
+    if index <= 0 or index >= len(checks):
+        if "rotation" in state:
+            state.pop("rotation", None)
+            return True
+        return False
+    rotation = {"next": _rotation_ref(checks[index])}
+    if state.get("rotation") == rotation:
+        return False
+    state["rotation"] = rotation
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -568,23 +591,43 @@ def run_flow(args) -> int:
         for iso_date in target["dates"]
         if iso_date >= today
     ]
+    checks.sort(key=lambda item: (item[1], item[0]["name"]))
+    selected, start = plan_checks(checks, state, log)
+    processed = 0
     # One shared browser for the whole run; only started if some check
     # actually needs the browser fallback.
     with BrowserSession(headless=cfg["headless"]) as session:
         try:
-            for target, iso_date in checks_for_this_run(checks, log):
+            for target, iso_date in selected:
                 c, err = check_one(target, iso_date, state, cfg, args, session, city)
+                processed += 1
                 changed |= c
                 if err:
                     errors.append(err)
         except CloudflareBlocked as exc:
             # A second 429 (or a challenge) means this runner is being
-            # throttled; every remaining check would fail identically. Stop
-            # now and let the next run try its shard from a different IP.
+            # throttled; every remaining check would fail identically. Stop,
+            # and remember the first unprocessed check so the next run resumes
+            # there instead of retrying the same first checks forever.
             blocked = True
             log(f"Cloudflare is blocking this runner ({exc}) — skipping the remaining checks this run")
             print("::warning::Cloudflare blocked this runner's IP; checks skipped this run (next run will retry)",
                   flush=True)
+
+    if not args.dry_run:
+        changed |= _set_rotation(state, checks, start + processed)
+
+    # A 429 on the very last check or two is not a "blocked run": nearly
+    # everything was checked and the cursor resumes at the skipped tail next
+    # time. Only count runs that lost more than half of their checks.
+    significant_block = blocked and (
+        len(selected) > 0 and (processed == 0 or processed * 2 < len(selected))
+    )
+    if blocked and not significant_block:
+        log(
+            f"partial Cloudflare block after {processed}/{len(selected)} checks — "
+            "the skipped tail resumes on the next run"
+        )
 
     if args.dry_run:
         if blocked:
@@ -596,7 +639,7 @@ def run_flow(args) -> int:
         except Exception as exc:  # noqa: BLE001
             log(f"error email also failed: {type(exc).__name__}: {exc}")
 
-    cf_changed, cf_visible = handle_cloudflare(state, blocked, cfg, log)
+    cf_changed, cf_visible = handle_cloudflare(state, significant_block, cfg, log)
     changed |= cf_changed
 
     if changed or heartbeat_due(state):

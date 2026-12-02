@@ -6,11 +6,12 @@ handshake, not just headers, so plain urllib/requests get challenged while
 this client passes. Requests carry the x-* region/app headers the endpoint
 expects.
 
-Request budget: the API is rate-limited by IP (observed: ~20 requests in a
-short window, then HTTP 429). This module therefore fetches the base event
-plus only the format variants whose label matches a target theater's format
-hint (e.g. IMAX Priya → IMAX, NSP Elegante (PXL) → PXL), paces requests, and
-backs off once on 429. main.py shards checks across runs on top of that.
+Request budget: the API is rate-limited by IP (observed: a burst of ~20
+requests, then HTTP 429). This module therefore fetches the base event plus
+only the format variants whose label matches a target theater's format hint
+(e.g. IMAX Priya → IMAX, NSP Elegante (PXL) → PXL), paces requests, and backs
+off once on 429. main.py runs every due check in one date-sorted pass and
+persists a resume cursor so a throttle doesn't restart the list from the top.
 
 Note: the SSR buy-tickets HTML also embeds a showtimes payload, but its venue
 list is partial (server-side prerender truncates it; the page fetches the
@@ -89,7 +90,7 @@ class FastPathError(Exception):
 # a second 429 means the IP is being rate-limited and the whole run should
 # stop instead of hammering the API.
 IMPERSONATE = os.getenv("BMS_TLS_IMPERSONATE", "safari").strip() or "safari"
-REQUEST_DELAY = float(os.getenv("BMS_REQUEST_DELAY", "2.5") or 2.5)
+REQUEST_DELAY = float(os.getenv("BMS_REQUEST_DELAY", "4.0") or 4.0)
 RATE_LIMIT_BACKOFF = float(os.getenv("BMS_429_BACKOFF", "30") or 30)
 
 _last_request_at = 0.0
