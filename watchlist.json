@@ -3,39 +3,6 @@
   "city": "delhi",
   "movies": [
     {
-      "id": "godzilla-minus-zero",
-      "name": "Godzilla Minus Zero",
-      "url": "https://in.bookmyshow.com/movies/delhi/godzilla-minus-zero/ET00524518",
-      "dates": ["2026-11-20", "2026-11-23", "2026-11-24"],
-      "theaters": [
-        { "match": "priya", "label": "IMAX Priya" },
-        { "match": "elegante", "label": "NSP Elegante" },
-        { "match": "pacific nsp", "label": "NSP Pacific" }
-      ]
-    },
-    {
-      "id": "hunger-games-sunrise",
-      "name": "The Hunger Games: Sunrise on the Reaping",
-      "url": "https://in.bookmyshow.com/movies/delhi/the-hunger-games-sunrise-on-the-reaping/ET00496180",
-      "dates": ["2026-11-20", "2026-11-23", "2026-11-24"],
-      "theaters": [
-        { "match": "priya", "label": "IMAX Priya" },
-        { "match": "elegante", "label": "NSP Elegante" },
-        { "match": "pacific nsp", "label": "NSP Pacific" }
-      ]
-    },
-    {
-      "id": "you-can-see-everything",
-      "name": "You Can See Everything",
-      "url": "https://in.bookmyshow.com/movies/delhi/you-can-see-everything/ET00526232",
-      "dates": ["2026-11-27", "2026-12-01", "2026-12-02"],
-      "theaters": [
-        { "match": "priya", "label": "IMAX Priya" },
-        { "match": "elegante", "label": "NSP Elegante" },
-        { "match": "pacific nsp", "label": "NSP Pacific" }
-      ]
-    },
-    {
       "id": "dune-part-three",
       "name": "Dune: Part Three",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
@@ -48,8 +15,15 @@
         "2026-12-22"
       ],
       "theaters": [
-        { "match": "priya", "label": "IMAX Priya" },
-        { "match": "elegante", "label": "NSP Elegante (PXL)", "format": "pxl" }
+        {
+          "match": "priya",
+          "label": "IMAX Priya"
+        },
+        {
+          "match": "elegante",
+          "label": "NSP Elegante (PXL)",
+          "format": "pxl"
+        }
       ]
     },
     {
@@ -65,8 +39,15 @@
         "2026-12-22"
       ],
       "theaters": [
-        { "match": "priya", "label": "IMAX Priya" },
-        { "match": "elegante", "label": "NSP Elegante (PXL)", "format": "pxl" }
+        {
+          "match": "priya",
+          "label": "IMAX Priya"
+        },
+        {
+          "match": "elegante",
+          "label": "NSP Elegante (PXL)",
+          "format": "pxl"
+        }
       ]
     }
   ]
