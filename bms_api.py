@@ -1,24 +1,31 @@
-"""BookMyShow showtimes API — direct "fast path" (no browser).
+"""BookMyShow showtimes — direct "fast path" (no browser).
 
-Calls the same showtimes endpoint the BookMyShow page itself uses, from a
-plain HTTPS client. This works because the request fakes the entire
-browser-fingerprint signal set the site's bot filter scores (Chrome UA +
-sec-ch-ua client hints + Referer + BookMyShow's own x-* region/app headers).
+Calls the same v4 showtimes API the Buy Tickets page uses, but through
+curl_cffi with a Safari TLS fingerprint: Cloudflare scores the TLS/HTTP-2
+handshake, not just headers, so plain urllib/requests get challenged while
+this client passes. Requests carry the x-* region/app headers the endpoint
+expects.
 
-Verified Oct 2026 from a plain Python client (200 + full venue JSON, 89
-venues): the API endpoint passes where HTML pages (/explore/...) and bare
-curl get 403-challenged.
+Request budget: the API is rate-limited by IP (observed: ~20 requests in a
+short window, then HTTP 429). This module therefore fetches the base event
+plus only the format variants whose label matches a target theater's format
+hint (e.g. IMAX Priya → IMAX, NSP Elegante (PXL) → PXL), paces requests, and
+backs off once on 429. main.py shards checks across runs on top of that.
+
+Note: the SSR buy-tickets HTML also embeds a showtimes payload, but its venue
+list is partial (server-side prerender truncates it; the page fetches the
+rest client-side), so it is not used for detection — a partial list could
+hide an opening.
 
 Caveats:
-- Cloudflare's rule set may tighten at any time (e.g., require the real JS
-  challenge). Every failure here falls back to the headed-browser SSR method
-  in bms.py — this module raises FastPathError and never lies about data.
-- Region resolution uses BookMyShow's public regions.json (bmscdn CDN). If
-  the city isn't found there (or the file can't be fetched), the fast path
-  refuses entirely — a guessed region code could silently query the wrong
-  city, and a false "tickets are open" is worse than a slower browser run.
-- Only URL / ET-code MOVIE inputs use the fast path: name-based resolution
-  needs the explore HTML pages, which plain clients can't fetch.
+- Cloudflare's rule set may tighten at any time. A 403/429 raises
+  CloudflareBlocked so the caller stops the run instead of hammering every
+  remaining check. Other failures raise FastPathError and fall back to the
+  headed-browser path in bms.py. Neither path lies about data.
+- Region resolution uses BookMyShow's public regions.json. If the city isn't
+  canonical there, the fast path refuses — a guessed region code could
+  silently query the wrong city.
+- Name-based movie resolution needs the explore HTML pages → browser.
 """
 
 from __future__ import annotations
@@ -26,14 +33,20 @@ from __future__ import annotations
 import json
 import os
 import re
-import urllib.error
+import time
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
+try:
+    from curl_cffi import requests as curl_requests
+except ImportError:  # pragma: no cover - requirements.txt installs it
+    curl_requests = None
+
 from bms_common import (
     DEFAULT_EVENT_RE,
     PLAY_HOME,
+    CloudflareBlocked,
     Resolution,
     UA_CHROME,
     build_buy_url,
@@ -64,6 +77,80 @@ _UA_TRIPLE = (
 
 class FastPathError(Exception):
     """Fast path can't do its job; caller should use the headed-browser path."""
+
+
+# ---------------------------------------------------------------------------
+# HTTP transport
+# ---------------------------------------------------------------------------
+# Cloudflare scores TLS + HTTP/2 fingerprints, not just headers: plain
+# urllib/requests get challenged even with a perfect browser header set.
+# curl_cffi impersonates a real browser's TLS stack (Safari profiles score
+# best against BookMyShow). Requests are paced and a 429 gets one backoff;
+# a second 429 means the IP is being rate-limited and the whole run should
+# stop instead of hammering the API.
+IMPERSONATE = os.getenv("BMS_TLS_IMPERSONATE", "safari").strip() or "safari"
+REQUEST_DELAY = float(os.getenv("BMS_REQUEST_DELAY", "2.5") or 2.5)
+RATE_LIMIT_BACKOFF = float(os.getenv("BMS_429_BACKOFF", "30") or 30)
+
+_last_request_at = 0.0
+
+
+def _throttle() -> None:
+    """Keep at least REQUEST_DELAY seconds between BookMyShow requests."""
+    if REQUEST_DELAY <= 0:
+        return
+    wait = REQUEST_DELAY - (time.monotonic() - _last_request_at)
+    if wait > 0:
+        time.sleep(wait)
+
+
+def _get(url: str, *, headers: dict | None = None, timeout: float = 25.0):
+    """GET with a browser TLS fingerprint, pacing, and 429 backoff.
+
+    Raises CloudflareBlocked on 403/429 (after one 30s backoff for 429) so the
+    caller can end the run instead of trying the next check against a wall.
+    """
+    if curl_requests is None:
+        raise FastPathError("curl_cffi is not installed (pip install -r requirements.txt)")
+
+    def _once():
+        global _last_request_at
+        _throttle()
+        try:
+            r = curl_requests.get(
+                url, headers=headers, impersonate=IMPERSONATE,
+                timeout=timeout, allow_redirects=True,
+            )
+        except Exception as exc:  # noqa: BLE001 - transport-level failure
+            raise FastPathError(f"network error: {type(exc).__name__}: {exc}") from exc
+        finally:
+            _last_request_at = time.monotonic()
+        return r
+
+    resp = _once()
+    if resp.status_code == 429:
+        time.sleep(RATE_LIMIT_BACKOFF)
+        resp = _once()
+    if resp.status_code in (403, 429):
+        raise CloudflareBlocked(
+            f"Cloudflare blocked BookMyShow (HTTP {resp.status_code})"
+        )
+    return resp
+
+
+def _variant_selected(label: str, hints: list[str] | None) -> bool:
+    """True when a variant label matches one of the wanted format tokens.
+
+    hints is None for legacy callers (fetch every variant); an empty list
+    means the caller has no format-specific venues and only needs the base.
+    """
+    if hints is None:
+        return True
+    text = str(label or "").strip()
+    if not text:
+        return True  # unlabelled variant: fetch it rather than risk a miss
+    norm = re.sub(r"[^a-z0-9]", "", text.lower())
+    return any(h and h in norm for h in hints)
 
 
 @dataclass
@@ -157,7 +244,7 @@ def fetch_primary_dynamic(
     """GET the primary-dynamic showtimes payload. Raises FastPathError on trouble.
 
     fetcher: optional callable(url, headers) -> (status, text) used instead of
-    urllib, e.g. a fetch() run inside a real browser page that has already
+    curl_cffi, e.g. a fetch() run inside a real browser page that has already
     passed Cloudflare (the browser supplies UA / client hints / cookies).
     """
     params = {
@@ -186,32 +273,21 @@ def fetch_primary_dynamic(
             return json.loads(text)
         except json.JSONDecodeError as exc:
             raise FastPathError(f"in-page API returned non-JSON: {exc}") from exc
-    last = ""
-    for ua_pair in _UA_TRIPLE:
-        req = urllib.request.Request(url, headers=_headers(ri, ua_pair), method="GET")
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read()
-            try:
-                return json.loads(raw.decode("utf-8", "replace"))
-            except json.JSONDecodeError as exc:
-                raise FastPathError(f"API returned non-JSON body ({len(raw)} bytes): {exc}") from exc
-        except urllib.error.HTTPError as exc:
-            detail = ""
-            try:
-                detail = exc.read().decode("utf-8", "replace")[:200]
-            except Exception:
-                pass
-            last = f"API HTTP {exc.code} ({exc.reason}) {detail[:80]}"
-            if exc.code == 403:
-                continue  # bot signature rejected; rotate to the next UA pair
-            break
-        except (urllib.error.URLError, TimeoutError) as exc:
-            last = f"API network error: {exc}"
-            continue
-    # Don't disable the fast path for the rest of the run: one hiccup shouldn't
-    # push every later check onto the (slow) browser path.
-    raise FastPathError(last or "API unreachable")
+    # Keep the header set consistent with the Safari TLS profile: the API
+    # requires its x-* region/app headers, but a Chrome UA + sec-ch-ua pair on
+    # a Safari handshake is exactly the inconsistency Cloudflare scores.
+    hdrs = {
+        k: v for k, v in _headers(ri, _UA_TRIPLE[0]).items()
+        if k.lower().startswith("x-") or k == "Accept"
+    }
+    resp = _get(url, headers=hdrs, timeout=timeout)
+    if resp.status_code != 200:
+        detail = (resp.text or "")[:120].replace("\n", " ")
+        raise FastPathError(f"API HTTP {resp.status_code} {detail}")
+    try:
+        return json.loads(resp.text)
+    except json.JSONDecodeError as exc:
+        raise FastPathError(f"API returned non-JSON body ({len(resp.text)} bytes): {exc}") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -394,14 +470,21 @@ def run_monitor_fast(cfg: dict, log=print, dump_dir=None, fetcher=None) -> dict 
     all_rows: list[tuple[list, str]] = [(base_rows, "")]
     variant_fetch_errors: list[str] = []
     tried: list[str] = []
+    hints = cfg.get("format_hints")
+    if hints is not None:
+        hints = [re.sub(r"[^a-z0-9]", "", str(h).lower()) for h in hints]
     for vcode, vlabel in parsed["format_variants"]:
         if vcode == et or vcode in tried or len(tried) >= MAX_VARIANTS:
+            continue
+        if not _variant_selected(vlabel, hints):
             continue
         try:
             vrows, _vparsed, _vbody = fetch_event_and_rows(vcode, cfg["datecode"], ri, fetcher)
             tried.append(vcode)
             all_rows.append((vrows, vlabel))
             log(f"fast path: variant {vcode} ({vlabel or 'other format'}): {len(vrows)} venues")
+        except CloudflareBlocked:
+            raise
         except Exception as exc:  # noqa: BLE001 — a variant failing must not kill the run
             variant_fetch_errors.append(f"{vcode}: {exc}")
             log(f"fast path: variant {vcode} fetch failed ({exc}) — continuing")

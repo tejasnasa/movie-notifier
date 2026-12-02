@@ -223,6 +223,41 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
+FORMAT_TOKENS = ("imax", "pxl", "4dx", "ice", "3d", "atmos", "dolby", "luxe")
+
+# Theater-name → format the venue is known to sell (covers string-form rules
+# like "Priya" that carry no explicit label/format hint; Priya is IMAX-only).
+VENUE_FORMAT_HINTS = (("priya", "imax"),)
+
+
+def format_hints(theaters: list) -> list[str]:
+    """Format tokens worth fetching as extra event codes for these rules.
+
+    BookMyShow sells IMAX/PXL/etc. under separate ET codes, so a variant page
+    is needed only when a rule's label, needle, or explicit format names one.
+    This is what keeps a check at 1-3 requests instead of base + every variant.
+    """
+    hints: set[str] = set()
+    for label, needle, fmt in theaters:
+        if fmt:
+            hints.add(_norm(fmt))
+        text = f"{label or ''} {needle or ''}".lower()
+        for token in FORMAT_TOKENS:
+            if token in text:
+                hints.add(token)
+        for venue_token, hint in VENUE_FORMAT_HINTS:
+            if venue_token in text:
+                hints.add(hint)
+    return sorted(h for h in hints if h)
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.getenv(name, str(default)) or default)
+    except ValueError:
+        return default
+
+
 def evaluate(result: dict, theaters: list) -> tuple[dict, dict]:
     """Return (matched, format_miss).
 
@@ -310,6 +345,18 @@ def error_email(errors: list[tuple[str, str]]) -> tuple[str, str]:
     return f"⚠️ movie-notifier: {len(errors)} check(s) failed", _wrap(inner)
 
 
+def blocked_email(count: int) -> tuple[str, str]:
+    inner = f"""
+  <h1 style="font-size:19px;margin:0 0 10px">⚠️ BookMyShow checks are being blocked</h1>
+  <p>Cloudflare has rate-limited or challenged this runner for <b>{count} consecutive runs</b>,
+  so those runs skipped their ticket checks.</p>
+  <p>Each check fetches the base event plus only the format variants your theaters need,
+  and runs are sharded to stay inside the request budget. If this keeps happening, the
+  runner IP is being throttled: consider lowering <code>MAX_CHECKS_PER_RUN</code>, raising
+  <code>BMS_REQUEST_DELAY</code>, or moving the monitor to a self-hosted runner.</p>"""
+    return f"⚠️ movie-notifier: Cloudflare blocked {count} runs in a row", _wrap(inner)
+
+
 def _send(cfg: dict, subject: str, body_html: str) -> None:
     log(f"sending email: {subject}")
     msg_id = send_email(
@@ -317,6 +364,78 @@ def _send(cfg: dict, subject: str, body_html: str) -> None:
         subject=subject, html=body_html,
     )
     log(f"email accepted by Resend (id={msg_id})")
+
+
+def handle_cloudflare(state: dict, blocked: bool, cfg: dict, log) -> tuple[bool, bool]:
+    """Track consecutive Cloudflare-blocked runs; alert once the streak is long.
+
+    Returns (state_changed, visible_failure). A successful run resets the
+    streak. The alert email is sent once per streak, not every run.
+    """
+    cf = state.get("cloudflare")
+    if not isinstance(cf, dict):
+        cf = {}
+    try:
+        previous = int(cf.get("consecutive_blocks") or 0)
+    except (TypeError, ValueError):
+        previous = 0
+    alerted = bool(cf.get("alerted"))
+
+    if not blocked:
+        if previous or alerted:
+            cf.update(consecutive_blocks=0, alerted=False, last_ok_at=now_iso())
+            state["cloudflare"] = cf
+            log("Cloudflare block streak cleared")
+            return True, False
+        return False, False
+
+    count = previous + 1
+    threshold = max(1, _env_int("CLOUDFLARE_ALERT_AFTER", 3))
+    cf.update(consecutive_blocks=count, last_blocked_at=now_iso())
+    visible = count >= threshold
+    if visible:
+        print(
+            f"::error::Cloudflare blocked {count} consecutive monitor runs; checks are being skipped",
+            flush=True,
+        )
+    if visible and not alerted:
+        try:
+            _send(cfg, *blocked_email(count))
+            cf["alerted"] = True
+            cf["alerted_at"] = now_iso()
+        except Exception as exc:  # noqa: BLE001
+            log(f"blocked alert email failed: {type(exc).__name__}: {exc}")
+    state["cloudflare"] = cf
+    return True, visible
+
+
+def checks_for_this_run(checks: list, log) -> list:
+    """Shard checks across runs so one run never exhausts the request budget.
+
+    With the 15-minute cron and the default limit of 6, a 21-check watchlist
+    is covered in ~4 runs (about an hour) instead of firing ~100 requests per
+    run. The shard advances with GitHub's run number so it cannot get stuck on
+    one shard when runs arrive at a fixed minute; local runs fall back to wall
+    clock. State dedupe keeps repeated or skipped shards harmless.
+    """
+    limit = _env_int("MAX_CHECKS_PER_RUN", 6)
+    if limit <= 0 or len(checks) <= limit:
+        return checks
+    shards = (len(checks) + limit - 1) // limit
+    run_number = (os.getenv("GITHUB_RUN_NUMBER") or "").strip()
+    if run_number.isdigit():
+        shard = int(run_number) % shards
+        basis = f"run #{run_number}"
+    else:
+        period_minutes = max(1, _env_int("POLL_INTERVAL_MINUTES", 15))
+        shard = int(time.time() // (period_minutes * 60)) % shards
+        basis = f"clock, every {period_minutes} min"
+    selected = checks[shard::shards]
+    log(
+        f"request budget: checking shard {shard + 1}/{shards} "
+        f"({len(selected)} of {len(checks)} checks; rotates by {basis})"
+    )
+    return selected
 
 
 # ---------------------------------------------------------------------------
@@ -351,7 +470,8 @@ def check_one(
     log(f"--- {what}")
 
     mcfg = {"movie": target["url"], "city": city, "datecode": datecode, "date_display": date_display,
-            "theater": "", "movie_is_url": True}
+            "theater": "", "movie_is_url": True,
+            "format_hints": format_hints(target["theaters"])}
     try:
         result = _monitor_with_retry(mcfg, args, cfg, session)
     except CloudflareBlocked:
@@ -442,34 +562,42 @@ def run_flow(args) -> int:
     changed = False
     errors: list[tuple[str, str]] = []
     blocked = False
+    checks = [
+        (target, iso_date)
+        for target in targets
+        for iso_date in target["dates"]
+        if iso_date >= today
+    ]
     # One shared browser for the whole run; only started if some check
     # actually needs the browser fallback.
     with BrowserSession(headless=cfg["headless"]) as session:
         try:
-            for target in targets:
-                for iso_date in target["dates"]:
-                    if iso_date < today:
-                        continue
-                    c, err = check_one(target, iso_date, state, cfg, args, session, city)
-                    changed |= c
-                    if err:
-                        errors.append(err)
+            for target, iso_date in checks_for_this_run(checks, log):
+                c, err = check_one(target, iso_date, state, cfg, args, session, city)
+                changed |= c
+                if err:
+                    errors.append(err)
         except CloudflareBlocked as exc:
-            # GitHub runner IPs are sometimes on Cloudflare's blocklist; every
-            # remaining check would fail identically. Stop now — the next run
-            # lands on a different runner/IP and normally works.
+            # A second 429 (or a challenge) means this runner is being
+            # throttled; every remaining check would fail identically. Stop
+            # now and let the next run try its shard from a different IP.
             blocked = True
             log(f"Cloudflare is blocking this runner ({exc}) — skipping the remaining checks this run")
             print("::warning::Cloudflare blocked this runner's IP; checks skipped this run (next run will retry)",
                   flush=True)
 
     if args.dry_run:
+        if blocked:
+            log("dry-run: the Cloudflare block would be recorded (no alert/state change)")
         return 0
     if errors:
         try:
             _send(cfg, *error_email(errors))
         except Exception as exc:  # noqa: BLE001
             log(f"error email also failed: {type(exc).__name__}: {exc}")
+
+    cf_changed, cf_visible = handle_cloudflare(state, blocked, cfg, log)
+    changed |= cf_changed
 
     if changed or heartbeat_due(state):
         if heartbeat_due(state):
@@ -482,7 +610,7 @@ def run_flow(args) -> int:
             log("state.json saved locally (no git repo or commit failed)")
     else:
         log("state unchanged — nothing to save/commit")
-    return 1 if errors else 0
+    return 1 if (errors or cf_visible) else 0
 
 
 def main() -> int:

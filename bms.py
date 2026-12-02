@@ -632,9 +632,10 @@ def run_monitor(
     """Answer the question 'are tickets open?' for cfg.
 
     Strategy:
-      1. fast path (bms_api): direct HTTPS call to BookMyShow's own showtimes
-         API with a faked full browser-fingerprint header set. No browser, ~2s.
-         Only usable for MOVIE = URL or ET code.
+      1. fast path (bms_api): the v4 showtimes API over curl_cffi with a
+         Safari TLS fingerprint (Cloudflare scores the handshake, not just
+         headers). Only the base event plus format variants that a target
+         theater needs are fetched. No browser, a few seconds.
       2. headed-browser SSR path (this function's rest): resolves movies by
          name via the explore pages, opens the buy-tickets page and reads the
          SSR-embedded RTK showtimes state. Slower (~15-30s) but robust.
@@ -648,6 +649,9 @@ def run_monitor(
 
     try:
         fast = bms_api.run_monitor_fast(cfg, log=log, dump_dir=dump_dir)
+    except CloudflareBlocked:
+        # The browser fallback would hit the same challenge; stop the run.
+        raise
     except Exception as exc:
         log(f"fast path skipped ({type(exc).__name__}: {exc} — using the headed browser)")
         fast = None

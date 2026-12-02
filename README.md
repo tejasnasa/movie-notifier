@@ -1,17 +1,16 @@
 # movie-notifier
 
 Get an email the moment BookMyShow opens ticket sales for a specific movie /
-date / city (optionally only when a specific theater appears) — checked every
-hour by a free GitHub Actions job, delivered by [Resend](https://resend.com).
+date / city (optionally only when a specific theater appears) — checked on a
+schedule by a free GitHub Actions job, delivered by [Resend](https://resend.com).
 
 ```
-┌──────────────────── GitHub Actions (hourly cron) ────────────────────┐
+┌────────────────── GitHub Actions (scheduled cron) ───────────────────┐
 │  movie-notifier                                                      │
 │    1. resolve movie (name / ET code / URL) → ET code + slug           │
-│    2. FAST PATH: call BookMyShow's showtimes API directly with a      │
-│       faked browser-fingerprint header set (no browser, ~2-5s)        │
-│    3. fallback: open the buy-tickets page in a headed browser (Xvfb)  │
-│       and read the SSR-embedded showtimes state                       │
+│    2. FAST PATH: curl_cffi (Safari TLS fingerprint) calls the         │
+│       showtimes API — base + only the format variants you need        │
+│    3. fallback: headed browser (Xvfb) if the fast path can't answer   │
 │    4. venues found? → "Tickets OPEN" email via Resend                 │
 │    5. remember last state in state.json (committed back to the repo)  │
 └───────────────────────────────────────────────────────────────────────┘
@@ -19,34 +18,36 @@ hour by a free GitHub Actions job, delivered by [Resend](https://resend.com).
 
 ## How it works
 
-- **The fast path (default, no browser at all):** the watcher calls
-  `https://in.bookmyshow.com/api/movies-data/v4/showtimes-by-event/primary-dynamic`
-  — the same endpoint BookMyShow's own page uses — from a plain HTTPS client.
-  It passes the site's bot filter because it fakes the *entire* scored
-  fingerprint: Chrome User-Agent + `sec-ch-ua` client hints + `Referer` +
-  BookMyShow's own `x-app-code` / `x-region-code` / geo headers. Regions come
-  from BookMyShow's public `regions.json` (bmscdn). A typical check finishes
-  in ~2–5 seconds.
-  - Only `MOVIE` given as a **URL or ET code** uses the fast path; a movie
-    *name* needs the explore pages, which plain clients can't fetch (the bot
-    filter demands a real browser there) → browser path.
-  - **Format variants are watched together.** BookMyShow tickets IMAX 2D /
-    4DX / ICE / other-language cuts under their *own* event codes, and an
-    IMAX-only cinema won't appear in the base code's venue list. The fast
-    path reads the movie's format-selector from the payload and unions the
-    venue lists of every variant (a few extra tiny API calls), so
-    `THEATER=Priya` matches "PVR IMAX with Laser, Priya: Delhi" even though
-    it only sells the IMAX-2D code, not the base one.
-  - If the city isn't canonical in `regions.json`, or Cloudflare starts
-    challenging, or the payload shape changes — the run **automatically falls
-    back** to the headed browser. The fast path never answers with data it
-    isn't sure about (e.g. a guessed region), so it can't produce false
-    "open"/"not open" results.
-- **The browser fallback:** the buy-tickets pages
-  (`/movies/{city}/{slug}/buytickets/{etcode}/{yyyymmdd}`)
-  server-render the entire showtimes payload into
-  `window.__INITIAL_STATE__.showtimesFunctionalApi` (an RTK Query cache). The
-  bot walks that state in the browser.
+- **The fast path (default, no browser at all):** the watcher calls the v4
+  showtimes API — the same endpoint the Buy Tickets page uses — with
+  [curl_cffi](https://github.com/lexiforest/curl_cffi) using a **Safari TLS
+  fingerprint**. Cloudflare scores the TLS/HTTP-2 handshake, not just
+  headers, so this passes where a plain `urllib`/`requests` client gets
+  challenged. It still sends the API's `x-app-code` / `x-region-code` / geo
+  headers; regions come from BookMyShow's public `regions.json`.
+  - **Format variants are fetched selectively.** BookMyShow sells IMAX 2D /
+    PXL / 4DX / ICE under their *own* event codes, and an IMAX-only cinema
+    won't appear in the base code's venue list. The base payload's
+    format-selector names the variants; the watcher fetches only those whose
+    label matches a target theater's format hint (e.g. `IMAX Priya` → IMAX,
+    `NSP Elegante (PXL)` → PXL). A check costs 1–3 requests instead of
+    base + every variant.
+  - **Runs are sharded.** `MAX_CHECKS_PER_RUN` (default 6) splits the due
+    checks across the 15-minute runs, so a 21-check watchlist is covered in
+    ~4 runs instead of firing ~100 requests in one go. Requests are also
+    paced (`BMS_REQUEST_DELAY`, default 2.5s) and a 429 gets one 30s backoff.
+  - Why not read the SSR HTML instead? Its embedded venue list is partial
+    (the server prerender truncates; the page fetches the rest client-side),
+    so using it could hide an opening. The API list is complete.
+  - A movie *name* needs the explore pages → browser path. If the city isn't
+    canonical in `regions.json`, or Cloudflare starts challenging, the run
+    falls back to the headed browser. The fast path never answers with data
+    it isn't sure about, so it can't produce false "open"/"not open" results.
+- **The browser fallback:** the buy-tickets pages server-render a partial
+  showtimes payload into `window.__INITIAL_STATE__.showtimesFunctionalApi`
+  (an RTK Query cache), then fetch the rest client-side. The browser path
+  calls the API in-page (where it has Cloudflare cookies) and only falls back
+  to walking that state if the in-page call fails.
 - BookMyShow's Cloudflare hard-blocks headless Chromium (403), so the browser
   fallback runs a **headed** (visible-looking) browser inside a virtual
   framebuffer (Xvfb) on the GitHub runner — no display required.
@@ -57,6 +58,10 @@ hour by a free GitHub Actions job, delivered by [Resend](https://resend.com).
   - `status=open` — your filter matches (or no filter set) → final email.
   - Broken site / failed checks → one failure email per *new* error signature,
     never hourly spam.
+  - **Consecutive Cloudflare blocks are visible.** The run tracks the streak
+    in `state.json`; after `CLOUDFLARE_ALERT_AFTER` (default 3) blocked runs
+    in a row it sends an alert email and exits nonzero, so a silently
+    skipped monitor can't stay green forever.
 - `state.json` in the repo root remembers status per monitor config
   (movie+city+date+theater hash), so alerts fire exactly-once. A no-op
   heartbeat commit happens at most once every 20h, which keeps GitHub from

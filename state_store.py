@@ -6,6 +6,10 @@ state.json layout (committed back to the repo from Actions):
   "version": 1,
   "last_commit_at": "<iso>",     // set whenever we write+commit (heartbeat clock)
   "last_heartbeat_at": "<iso>",  // set when a no-op heartbeat write happened
+  "cloudflare": {                // consecutive blocked runs + alert dedupe
+    "consecutive_blocks": 0, "alerted": false,
+    "last_blocked_at": "<iso>", "last_ok_at": "<iso>"
+  },
   "monitors": {
     "<config-hash>": {
       "movie": "...", "city": "...", "date": "...", "theater": "...",
