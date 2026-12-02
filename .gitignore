@@ -13,3 +13,6 @@ venv/
 # state backups
 *.bak
 state.json.tmp
+
+# Claude Code local skill symlinks (the portable skill lives in .agents/)
+.claude/skills/

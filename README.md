@@ -95,26 +95,60 @@ Repo → *Settings* → *Secrets and variables* → *Actions*:
 |----------------|----------------------------------------------------|----------|
 | `EMAIL_FROM`   | `Movie Notifier <alerts@your-domain.in>`           | yes      |
 | `EMAIL_TO`     | comma-separated recipients                         | yes      |
-| `MOVIE`        | see "Choosing MOVIE" below                         | yes      |
-| `CITY`         | e.g. `bengaluru` (BookMyShow city slug)            | yes      |
-| `MONITOR_DATE` | `2026-10-19` or `20261019`                         | yes      |
-| `THEATER`      | theater name substring (e.g. `PVR: Orion`)         | no       |
+
+Movies, dates, city and theaters live in **`watchlist.json`** at the repo
+root. Edit it with the web dashboard (below) or by hand. When the file is
+absent the bot falls back to the hard-coded `TARGETS` in `main.py`.
 
 The workflow falls back to the old secret names (`vars.X || secrets.X`), so
-if you had already created these as secrets, they keep working — but new
-setups should use variables (they're easier to update later).
+if you had already created the email settings as secrets, they keep working —
+but new setups should use variables (they're easier to update later).
 
-### Choosing MOVIE (most → least reliable)
+### The watchlist dashboard (`web/`)
 
-1. **Full BookMyShow movie-page URL** (best): open the movie on
-   bookmyshow.com and copy the address, e.g.
-   `https://in.bookmyshow.com/movies/bengaluru/jailer-2/ET00518674`.
-   Works even for movies that aren't yet in any top-10 list.
-2. **ET code**: `ET00518674` (shown in the movie page URL). Resolved via the
-   site's explore pages.
-3. **Movie name**: `Jailer 2`. Matched against BookMyShow's *now-showing* +
-   *top upcoming* JSON-LD lists for your city — works while the movie is
-   visible in those lists.
+`web/` is a React + Vite site with an access-token login. It edits
+`watchlist.json` and, on Vercel, commits the change through the GitHub API.
+The watcher picks the new list up on its next hourly run.
+
+**Deploy**
+
+1. Create a Vercel project from this repository with **Root Directory** `web`.
+2. Add these environment variables to the project:
+
+   | Variable | Value |
+   | --- | --- |
+   | `SITE_TOKEN` | a long random string — the password for the page |
+   | `GITHUB_TOKEN` | a fine-grained PAT with **Contents: Read and write** on this repo |
+   | `GITHUB_REPO` | `tejasnasa/movie-notifier` |
+   | `GITHUB_BRANCH` | `main` (optional) |
+
+3. Deploy, then open `https://<project>.vercel.app/?k=<SITE_TOKEN>` once.
+   The token goes into an HttpOnly cookie and is stripped from the URL; after
+   that you can bookmark the plain URL.
+4. Add a movie with its BookMyShow link, pick the dates on the calendar, and
+   press **Save changes**. The dashboard commits `watchlist.json`; the next
+   Actions run reads it.
+
+**Local**
+
+```powershell
+cd web
+npm install
+copy .env.example .env.local   # set SITE_TOKEN
+npm run dev                    # Vite on :5173, API on :8787
+```
+
+Without `GITHUB_*`, local development writes the repo's `watchlist.json`
+directly, so you can try the UI without a PAT.
+
+### Choosing the BookMyShow link
+
+Paste the **full BookMyShow movie-page URL**: open the movie on
+bookmyshow.com and copy the address, e.g.
+`https://in.bookmyshow.com/movies/bengaluru/jailer-2/ET00518674`. The URL is
+what the fast path uses, so it is the most reliable input. `<CITY>` in the
+path is ignored by the watcher (it uses the watchlist's `city`); the ET code
+is not.
 
 ### First run / testing
 
@@ -199,9 +233,9 @@ punctuality, not coverage.
   `monitors` map, and commit.
 - **Force-send now**: run workflow_dispatch (or locally `python main.py --force`)
   — sends the current milestone alert again.
-- **Change date/theater/movie**: change the repo *variables* (no secrets
-  touched); the config hash changes, so a fresh monitor is created and alerts
-  re-arm automatically.
+- **Change date/theater/movie**: edit the watchlist in the web dashboard (or
+  `watchlist.json` directly); the config hash changes, so a fresh monitor is
+  created and alerts re-arm automatically.
 
 ## Local usage
 
@@ -213,6 +247,16 @@ python main.py            # actual run (needs a screen; Cloudflare blocks headle
 python main.py --dry-run  # check detection without sending email/writing state
 python main.py --dump     # also save debug/ artifacts
 ```
+
+The web dashboard has its own local run:
+
+```powershell
+cd web
+npm install
+copy .env.example .env.local   # set SITE_TOKEN
+npm run dev                    # http://localhost:5173
+```
+
 
 Notes:
 - Local runs update `state.json` but can't commit (no git repo) — that's fine.
@@ -234,6 +278,8 @@ Notes:
 | `state_store.py`              | state.json + git heartbeat commit      |
 | `.github/workflows/notify.yml`| hourly cron job                        |
 | `state.json`                  | alert memory (committed to repo)       |
+| `watchlist.json`              | movies, dates, city and theaters to watch |
+| `web/`                        | token-protected React dashboard that edits it |
 
 ## Debugging a failing run
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """movie-notifier — watch BookMyShow for ticket availability and email an alert.
 
-What to watch is HARD-CODED in TARGETS below (movies × dates × theaters).
-Only the email settings come from the environment (RESEND_API_KEY, EMAIL_FROM,
-EMAIL_TO — GitHub Actions secrets/variables, or a .env file locally).
+What to watch comes from watchlist.json at the repository root, which the web UI
+in web/ edits. The hard-coded TARGETS below are the fallback when that file is
+absent. Only the email settings come from the environment (RESEND_API_KEY,
+EMAIL_FROM, EMAIL_TO — GitHub Actions secrets/variables, or a .env file locally).
 
 State is kept in state.json and committed back to the repo on GitHub Actions,
 so every venue is alerted exactly once.
@@ -35,6 +36,7 @@ from state_store import git_commit_file, heartbeat_due, load_state, save_state
 
 ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state.json"
+WATCHLIST_FILE = ROOT / "watchlist.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 # ---------------------------------------------------------------------------
@@ -101,6 +103,64 @@ class ConfigError(Exception):
     pass
 
 
+def _humanize(value: str) -> str:
+    return " ".join(word[:1].upper() + word[1:] for word in value.split())
+
+
+def load_watchlist() -> tuple[str, list[dict]] | None:
+    """Read (city, targets) from watchlist.json, or None when it is absent.
+
+    The file is written by the web UI in web/. Its shape is:
+      { "city": "delhi", "movies": [{ "name", "url", "dates", "theaters" }] }
+    where each theater is {"match": "priya", "label": "IMAX Priya", "format": None}.
+    """
+    if not WATCHLIST_FILE.exists():
+        return None
+    try:
+        data = json.loads(WATCHLIST_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        raise ConfigError(f"watchlist.json could not be read: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("movies"), list):
+        raise ConfigError("watchlist.json must contain a movies list")
+
+    city = str(data.get("city") or CITY).strip().lower() or CITY
+    targets: list[dict] = []
+    for index, movie in enumerate(data["movies"]):
+        where = f"watchlist.json movie {index + 1}"
+        if not isinstance(movie, dict):
+            raise ConfigError(f"{where} is not an object")
+        name = str(movie.get("name") or "").strip()
+        url = str(movie.get("url") or "").strip()
+        if not name or not url:
+            raise ConfigError(f"{where} needs a name and url")
+
+        dates: list[str] = []
+        for raw_date in movie.get("dates") or []:
+            try:
+                dates.append(date.fromisoformat(str(raw_date)).isoformat())
+            except ValueError as exc:
+                raise ConfigError(f"{where} has an invalid date: {raw_date}") from exc
+        if not dates:
+            raise ConfigError(f"{where} has no dates")
+
+        theaters: list[tuple[str, str, str | None]] = []
+        for entry in movie.get("theaters") or []:
+            if isinstance(entry, str):
+                needle = entry.strip().lower()
+                label, fmt = _humanize(entry.strip()), None
+            elif isinstance(entry, dict):
+                needle = str(entry.get("match") or entry.get("label") or "").strip().lower()
+                label = str(entry.get("label") or "").strip() or _humanize(needle)
+                fmt = str(entry.get("format") or "").strip() or None
+            else:
+                continue
+            if needle:
+                theaters.append((label, needle, fmt))
+
+        targets.append({"name": name, "url": url, "dates": sorted(set(dates)), "theaters": theaters})
+    return city, targets
+
+
 def log(msg: str) -> None:
     print(f"[{datetime.now(IST).strftime('%Y-%m-%d %H:%M:%S IST')}] {msg}", flush=True)
 
@@ -155,8 +215,8 @@ def now_iso() -> str:
     return datetime.now(IST).replace(microsecond=0).isoformat()
 
 
-def monitor_key(url: str, datecode: str) -> str:
-    return hashlib.sha256(f"v2|{url.lower()}|{CITY}|{datecode}".encode()).hexdigest()[:16]
+def monitor_key(url: str, datecode: str, city: str) -> str:
+    return hashlib.sha256(f"v2|{url.lower()}|{city}|{datecode}".encode()).hexdigest()[:16]
 
 
 def _norm(s: str) -> str:
@@ -280,17 +340,17 @@ def _monitor_with_retry(mcfg: dict, args, cfg: dict, session: BrowserSession) ->
 
 
 def check_one(
-    target: dict, iso_date: str, state: dict, cfg: dict, args, session: BrowserSession
+    target: dict, iso_date: str, state: dict, cfg: dict, args, session: BrowserSession, city: str
 ) -> tuple[bool, tuple | None]:
     """Check one (movie, date). Returns (state changed, new error or None)."""
     d = date.fromisoformat(iso_date)
     datecode, date_display = d.strftime("%Y%m%d"), d.strftime("%a, %d %b %Y")
-    key = monitor_key(target["url"], datecode)
+    key = monitor_key(target["url"], datecode, city)
     rec = dict(state["monitors"].get(key, {}))
     what = f"{target['name']} · {date_display}"
     log(f"--- {what}")
 
-    mcfg = {"movie": target["url"], "city": CITY, "datecode": datecode, "date_display": date_display,
+    mcfg = {"movie": target["url"], "city": city, "datecode": datecode, "date_display": date_display,
             "theater": "", "movie_is_url": True}
     try:
         result = _monitor_with_retry(mcfg, args, cfg, session)
@@ -369,6 +429,14 @@ def run_flow(args) -> int:
         log(f"CONFIG ERROR: {exc}")
         return 2
 
+    try:
+        loaded = load_watchlist()
+    except ConfigError as exc:
+        log(f"CONFIG ERROR: {exc}")
+        return 2
+    city, targets = loaded if loaded else (CITY, TARGETS)
+    log(f"watchlist: {len(targets)} movie(s) in {city}" + ("" if loaded else " (hard-coded TARGETS)"))
+
     state = load_state(STATE_FILE)
     today = datetime.now(IST).date().isoformat()
     changed = False
@@ -378,11 +446,11 @@ def run_flow(args) -> int:
     # actually needs the browser fallback.
     with BrowserSession(headless=cfg["headless"]) as session:
         try:
-            for target in TARGETS:
+            for target in targets:
                 for iso_date in target["dates"]:
                     if iso_date < today:
                         continue
-                    c, err = check_one(target, iso_date, state, cfg, args, session)
+                    c, err = check_one(target, iso_date, state, cfg, args, session, city)
                     changed |= c
                     if err:
                         errors.append(err)
