@@ -389,12 +389,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-03T20:40:17+05:30",
+  "last_commit_at": "2026-12-03T20:47:54+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 0,
-    "last_blocked_at": "2026-12-03T20:03:16+05:30",
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-03T20:47:54+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-03T20:18:13+05:30"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "2026-12-08"
+    }
   }
 }
