@@ -251,9 +251,10 @@
       "date": "20261206",
       "status": "open",
       "notified_venues": [
-        "Cinepolis: Pacific NSP2, Delhi"
+        "Cinepolis: Pacific NSP2, Delhi",
+        "PVR IMAX with Laser, Priya: Delhi"
       ],
-      "notified_at": "2026-12-03T05:01:17+05:30"
+      "notified_at": "2026-12-03T17:02:01+05:30"
     },
     "1655722f155b91cc": {
       "movie": "Werwulf",
@@ -318,9 +319,10 @@
       "date": "20261205",
       "status": "open",
       "notified_venues": [
-        "Cinepolis: Pacific NSP2, Delhi"
+        "Cinepolis: Pacific NSP2, Delhi",
+        "PVR IMAX with Laser, Priya: Delhi"
       ],
-      "notified_at": "2026-12-03T05:31:53+05:30"
+      "notified_at": "2026-12-03T17:01:35+05:30"
     },
     "12f363d1e220ea37": {
       "movie": "Dune: Part Two",
@@ -387,12 +389,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-03T16:46:32+05:30",
+  "last_commit_at": "2026-12-03T17:02:52+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 0,
-    "last_blocked_at": "2026-12-03T16:17:40+05:30",
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-03T17:02:52+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-03T16:33:07+05:30"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "2026-12-08"
+    }
   }
 }
