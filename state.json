@@ -278,8 +278,70 @@
       "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
       "date": "20270111",
       "status": "watching"
+    },
+    "c9404f61681c0146": {
+      "movie": "Dune",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "20261203",
+      "status": "watching"
+    },
+    "a4f714b15d19fbdc": {
+      "movie": "Dune: Part Two",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
+      "date": "20261203",
+      "status": "watching"
+    },
+    "63db8c5496206b5c": {
+      "movie": "Dune",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "20261204",
+      "status": "open",
+      "notified_venues": [
+        "Cinepolis: Pacific NSP2, Delhi"
+      ],
+      "notified_at": "2026-12-03T05:31:36+05:30"
+    },
+    "16aa74ada5c3defd": {
+      "movie": "Dune: Part Two",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
+      "date": "20261204",
+      "status": "open",
+      "notified_venues": [
+        "Cinepolis: Pacific NSP2, Delhi"
+      ],
+      "notified_at": "2026-12-03T05:31:44+05:30"
+    },
+    "6681d2be630b2a16": {
+      "movie": "Dune",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "20261205",
+      "status": "open",
+      "notified_venues": [
+        "Cinepolis: Pacific NSP2, Delhi"
+      ],
+      "notified_at": "2026-12-03T05:31:53+05:30"
+    },
+    "12f363d1e220ea37": {
+      "movie": "Dune: Part Two",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
+      "date": "20261205",
+      "status": "open",
+      "notified_venues": [
+        "Cinepolis: Pacific NSP2, Delhi"
+      ],
+      "notified_at": "2026-12-03T05:32:01+05:30"
     }
   },
-  "last_commit_at": "2026-12-03T05:16:06+05:30",
-  "last_heartbeat_at": "2026-12-02T00:02:17+05:30"
+  "last_commit_at": "2026-12-03T05:33:10+05:30",
+  "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
+      "date": "2026-12-08"
+    }
+  },
+  "cloudflare": {
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-03T05:33:10+05:30"
+  }
 }
