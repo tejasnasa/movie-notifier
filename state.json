@@ -360,16 +360,34 @@
       "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
       "date": "20261215",
       "status": "watching"
+    },
+    "c37ef3d150491757": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/delhi/artificial/ET00526430",
+      "date": "20270108",
+      "status": "watching"
+    },
+    "fbf81d0fac3444a6": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/delhi/artificial/ET00526430",
+      "date": "20270111",
+      "status": "watching"
+    },
+    "04577c36b30e77ee": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/delhi/artificial/ET00526430",
+      "date": "20270112",
+      "status": "watching"
+    },
+    "9fd22f03b31d5ce9": {
+      "movie": "Werwulf",
+      "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
+      "date": "20270112",
+      "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-03T05:48:33+05:30",
+  "last_commit_at": "2026-12-03T06:01:35+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
-  "rotation": {
-    "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
-      "date": "2026-12-21"
-    }
-  },
   "cloudflare": {
     "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-03T05:33:10+05:30",
