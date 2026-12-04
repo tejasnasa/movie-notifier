@@ -389,7 +389,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-04T13:17:45+05:30",
+  "last_commit_at": "2026-12-04T13:32:29+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -399,8 +399,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
-      "date": "2026-12-20"
+      "url": "https://in.bookmyshow.com/movies/delhi/artificial/ET00526430",
+      "date": "2027-01-08"
     }
   }
 }
