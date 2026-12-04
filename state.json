@@ -389,18 +389,12 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-05T02:02:57+05:30",
+  "last_commit_at": "2026-12-05T02:15:59+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-05T01:47:54+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-05T02:02:57+05:30"
-  },
-  "rotation": {
-    "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
-      "date": "2027-01-11"
-    }
   }
 }
