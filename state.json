@@ -389,18 +389,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-04T22:47:50+05:30",
+  "last_commit_at": "2026-12-04T23:03:03+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 1,
+    "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-04T22:47:50+05:30",
     "alerted": false,
-    "last_ok_at": "2026-12-04T22:18:26+05:30"
+    "last_ok_at": "2026-12-04T23:03:03+05:30"
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
-      "date": "2026-12-11"
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "2026-12-22"
     }
   }
 }
