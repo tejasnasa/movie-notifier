@@ -127,54 +127,6 @@
           "label": "Priya"
         }
       ]
-    },
-    {
-      "id": "79ef8c01-3d19-4ea5-9a75-f84576591b76",
-      "name": "Werwulf",
-      "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
-      "dates": [
-        "2027-01-08",
-        "2027-01-11",
-        "2027-01-12"
-      ],
-      "theaters": [
-        {
-          "match": "priya",
-          "label": "Priya"
-        },
-        {
-          "match": "pacific nsp",
-          "label": "Pacific NSP"
-        },
-        {
-          "match": "elegante",
-          "label": "Elegante"
-        }
-      ]
-    },
-    {
-      "id": "8abbf6ad-874b-4f13-bf47-b283656a50b1",
-      "name": "Artificial",
-      "url": "https://in.bookmyshow.com/movies/delhi/artificial/ET00526430",
-      "dates": [
-        "2027-01-08",
-        "2027-01-11",
-        "2027-01-12"
-      ],
-      "theaters": [
-        {
-          "match": "priya",
-          "label": "Priya"
-        },
-        {
-          "match": "pacific nsp",
-          "label": "Pacific NSP"
-        },
-        {
-          "match": "elegante",
-          "label": "Elegante"
-        }
-      ]
     }
   ]
 }
