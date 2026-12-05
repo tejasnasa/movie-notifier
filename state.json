@@ -389,18 +389,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-05T14:33:00+05:30",
+  "last_commit_at": "2026-12-05T14:42:56+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 1,
+    "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-05T14:33:00+05:30",
     "alerted": false,
-    "last_ok_at": "2026-12-05T14:13:09+05:30"
+    "last_ok_at": "2026-12-05T14:42:56+05:30"
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
-      "date": "2026-12-17"
+      "url": "https://in.bookmyshow.com/movies/delhi/werwulf/ET00509869",
+      "date": "2027-01-11"
     }
   }
 }
