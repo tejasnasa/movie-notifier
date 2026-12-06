@@ -407,12 +407,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-07T04:01:28+05:30",
+  "last_commit_at": "2026-12-07T04:12:52+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-06T20:32:11+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-06T20:41:58+05:30"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
+      "date": "2026-12-20"
+    }
   }
 }
