@@ -249,7 +249,7 @@
       "movie": "Dune: Part Two",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
       "date": "20261206",
-      "status": "open",
+      "status": "open_elsewhere",
       "notified_venues": [
         "Cinepolis: Pacific NSP2, Delhi",
         "PVR IMAX with Laser, Priya: Delhi"
@@ -268,9 +268,10 @@
       "date": "20261207",
       "status": "open",
       "notified_venues": [
-        "Cinepolis: Pacific NSP2, Delhi"
+        "Cinepolis: Pacific NSP2, Delhi",
+        "PVR IMAX with Laser, Priya: Delhi"
       ],
-      "notified_at": "2026-12-05T21:01:34+05:30"
+      "notified_at": "2026-12-06T23:11:11+05:30"
     },
     "6e3a6f98d868ec81": {
       "movie": "Dune: Part Two",
@@ -358,9 +359,10 @@
       "date": "20261208",
       "status": "open",
       "notified_venues": [
-        "Cinepolis: Pacific NSP2, Delhi"
+        "Cinepolis: Pacific NSP2, Delhi",
+        "PVR IMAX with Laser, Priya: Delhi"
       ],
-      "notified_at": "2026-12-05T21:02:01+05:30"
+      "notified_at": "2026-12-06T23:11:37+05:30"
     },
     "479f7dee90a28e10": {
       "movie": "Club Kid",
@@ -405,12 +407,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-06T23:01:50+05:30",
+  "last_commit_at": "2026-12-06T23:12:46+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-06T20:32:11+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-06T20:41:58+05:30"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "2026-12-18"
+    }
   }
 }
