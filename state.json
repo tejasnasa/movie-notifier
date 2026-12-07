@@ -266,7 +266,7 @@
       "movie": "Dune",
       "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
       "date": "20261207",
-      "status": "open",
+      "status": "open_elsewhere",
       "notified_venues": [
         "Cinepolis: Pacific NSP2, Delhi",
         "PVR IMAX with Laser, Priya: Delhi"
@@ -407,12 +407,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-07T13:31:32+05:30",
+  "last_commit_at": "2026-12-07T13:43:20+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-07T09:41:43+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-07T09:51:21+05:30"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
+      "date": "2026-12-20"
+    }
   }
 }
