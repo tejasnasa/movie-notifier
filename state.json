@@ -407,7 +407,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-07T14:02:52+05:30",
+  "last_commit_at": "2026-12-07T14:11:49+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -417,8 +417,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
-      "date": "2026-12-20"
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "2026-12-21"
     }
   }
 }
