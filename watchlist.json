@@ -51,60 +51,6 @@
       ]
     },
     {
-      "id": "37221bad-b97a-4f79-bb3a-8696c529939f",
-      "name": "Dune",
-      "url": "https://in.bookmyshow.com/movies/delhi/dune/ET00122526",
-      "dates": [
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07",
-        "2026-12-08"
-      ],
-      "theaters": [
-        {
-          "match": "priya",
-          "label": "Priya"
-        },
-        {
-          "match": "pacific nsp",
-          "label": "Pacific NSP"
-        },
-        {
-          "match": "elegante",
-          "label": "Elegante"
-        }
-      ]
-    },
-    {
-      "id": "1d2b59ea-b92e-4fd6-adb7-10865fa7b89b",
-      "name": "Dune: Part Two",
-      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-two/ET00331567",
-      "dates": [
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07",
-        "2026-12-08"
-      ],
-      "theaters": [
-        {
-          "match": "priya",
-          "label": "Priya"
-        },
-        {
-          "match": "elegante",
-          "label": "Elegante"
-        },
-        {
-          "match": "pacific nsp",
-          "label": "Pacific NSP"
-        }
-      ]
-    },
-    {
       "id": "5598285f-5520-4e32-bb6d-97de2c32b592",
       "name": "Club Kid",
       "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
