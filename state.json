@@ -368,7 +368,11 @@
       "movie": "Club Kid",
       "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
       "date": "20261211",
-      "status": "open_elsewhere"
+      "status": "open",
+      "notified_venues": [
+        "PVR: Cinemagic, Unity One Elegante, NSP, Pitampura"
+      ],
+      "notified_at": "2026-12-09T22:40:48+05:30"
     },
     "8e670b85896e4a0f": {
       "movie": "Club Kid",
@@ -407,12 +411,18 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-09T22:34:41+05:30",
+  "last_commit_at": "2026-12-09T22:42:46+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-09T16:22:12+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-09T16:31:49+05:30"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "2026-12-22"
+    }
   }
 }
