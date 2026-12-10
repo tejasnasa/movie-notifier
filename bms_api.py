@@ -62,6 +62,11 @@ API_URL = (
 )
 REGIONS_URL = "https://in.bmscdn.com/discovery-catalog/response-cache/regions.json"
 
+# Movie pages list the portrait poster before the wider listing image. The
+# xlarge thumbnail is the largest portrait variant (278x417); the website
+# poster is smaller but exists on some older pages.
+POSTER_PATHS = ("mobile/thumbnail/xlarge", "website/poster/large")
+
 HINTS = '"Chromium";v="145", "Not:A-Brand";v="99"'
 
 _UA_TRIPLE = (
@@ -137,6 +142,37 @@ def _get(url: str, *, headers: dict | None = None, timeout: float = 25.0):
             f"Cloudflare blocked BookMyShow (HTTP {resp.status_code})"
         )
     return resp
+
+
+def fetch_poster(movie_url: str, *, timeout: float = 25.0) -> str | None:
+    """Return the movie's portrait poster URL from its BookMyShow page.
+
+    "" means the page loaded but has no matching poster; None means the page
+    could not be read (transport/HTTP trouble) and the caller should retry on
+    the next run. CloudflareBlocked propagates so a blocked runner stops like
+    any other request. The page is fetched with the same pacing as the API.
+    """
+    match = DEFAULT_EVENT_RE.search(movie_url)
+    if not match:
+        return ""
+    et = match.group(1).lower()
+    try:
+        resp = _get(movie_url, timeout=timeout)
+    except FastPathError:
+        return None
+    if resp.status_code == 404:
+        return ""
+    if resp.status_code != 200:
+        return None
+    text = resp.text or ""
+    for path in POSTER_PATHS:
+        pattern = re.compile(
+            rf"https://assets-in\.bmscdn\.com/iedb/movies/images/{path}/[^\"'\s]+?\.jpg"
+        )
+        for url in pattern.findall(text):
+            if f"-{et}-" in url.lower():
+                return url
+    return ""
 
 
 def _variant_selected(label: str, hints: list[str] | None) -> bool:

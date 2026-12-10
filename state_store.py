@@ -10,16 +10,18 @@ state.json layout (committed back to the repo from Actions):
     "consecutive_blocks": 0, "alerted": false,
     "last_blocked_at": "<iso>", "last_ok_at": "<iso>"
   },
-  "rotation": {                  // first unprocessed check after a 429/cap
+  "rotation": {                  // next check in the round-robin (wraps to #1)
     "next": {"url": "...", "date": "YYYY-MM-DD"}
+  },
+  "posters": {                   // movie page URL -> BookMyShow poster URL
+    "<movie url>": "https://assets-in.bmscdn.com/..."
   },
   "monitors": {
     "<config-hash>": {
-      "movie": "...", "city": "...", "date": "...", "theater": "...",
+      "movie": "...", "movie_display": "...", "city": "...", "date": "...", "theater": "...",
       "status": "watching" | "open_elsewhere" | "open",
-      "notified_stage": 0|1|2,
-      "notified_at": "<iso>",
-      "notified_final_at": "<iso>",
+      "notified_venues": ["..."], "notified_at": "<iso>", "notified_final_at": "<iso>",
+      "headsup_venues": ["..."], "headsup_at": "<iso>",
       "last_error_sig": "...", "last_error": "...", "error_at": "<iso>"
     }
   }

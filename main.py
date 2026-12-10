@@ -30,6 +30,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from bms import BrowserSession, run_monitor
+from bms_api import fetch_poster
 from bms_common import CloudflareBlocked
 from resend_email import send_email
 from state_store import git_commit_file, heartbeat_due, load_state, save_state
@@ -351,7 +352,7 @@ def blocked_email(count: int) -> tuple[str, str]:
   <p>Cloudflare has rate-limited or challenged this runner for <b>{count} consecutive runs</b>,
   so those runs skipped their ticket checks.</p>
   <p>Each check fetches the base event plus only the format variants your theaters need.
-  A run checks everything due in one paced pass and resumes at the skipped check after
+  A run works through the checks round-robin and resumes at the skipped check after
   a throttle, so near-term dates are covered first. If this keeps happening, the runner
   IP is being throttled: consider raising <code>BMS_REQUEST_DELAY</code>, lowering
   <code>MAX_CHECKS_PER_RUN</code>, or moving the monitor to a self-hosted runner.</p>"""
@@ -415,17 +416,27 @@ def _rotation_ref(check: tuple) -> dict:
     return {"url": target["url"], "date": iso_date}
 
 
+# A typo'd MAX_CHECKS_PER_RUN shouldn't turn one run into days of requests.
+MAX_CYCLES_PER_RUN = 10
+
+
 def plan_checks(checks: list, state: dict, log) -> tuple[list, int]:
     """Choose this run's checks and where they start in the date-sorted list.
 
-    Everything due normally runs in one paced pass. If a previous run was
-    blocked part-way, the persisted cursor resumes at the first unprocessed
-    check instead of starting over. Only when the watchlist exceeds
-    MAX_CHECKS_PER_RUN does a run stop early and continue in the next run
-    (without wrapping, so nothing is double-checked before the cycle restarts).
+    The checks run as a round-robin: the persisted cursor says where this run
+    begins (a previous run blocked part-way, or the list is longer than one
+    run's budget), and when the end of the list is reached the pass wraps back
+    to check 1 and keeps going until MAX_CHECKS_PER_RUN checks are done. So with
+    100 checks and a budget of 40, consecutive runs cover 0-39, 40-79, 80-99 +
+    0-19, then 20-59, and so on — no short tail run. A list shorter than the
+    budget simply starts repeating within the same run; that is harmless
+    because state/notified_venues already dedupe alerts.
+
+    MAX_CHECKS_PER_RUN <= 0 means "one full cycle from the cursor".
     """
     if not checks:
         return [], 0
+    total = len(checks)
     start = 0
     rotation = state.get("rotation")
     if isinstance(rotation, dict):
@@ -437,18 +448,20 @@ def plan_checks(checks: list, state: dict, log) -> tuple[list, int]:
                     start = index
                     break
     limit = _env_int("MAX_CHECKS_PER_RUN", 40)
-    remaining = len(checks) - start
-    take = remaining if limit <= 0 else min(limit, remaining)
-    selected = checks[start:start + take]
+    take = total if limit <= 0 else min(limit, total * MAX_CYCLES_PER_RUN)
+    order = checks[start:] + checks[:start]
+    selected = [order[i % total] for i in range(take)]
     if start:
-        log(f"request budget: resuming at check {start + 1}/{len(checks)} ({len(selected)} queued)")
-    elif take < len(checks):
-        log(f"request budget: checking {take}/{len(checks)}; the rest continue next run")
+        log(f"request budget: resuming at check {start + 1}/{total}; "
+            f"{len(selected)} checks this run (round-robin)")
+    elif take != total:
+        log(f"request budget: {len(selected)} checks this run over {total} "
+            "(round-robin, wraps to check 1)")
     return selected, start
 
 
 def _set_rotation(state: dict, checks: list, index: int) -> bool:
-    """Persist the first unprocessed check (or clear the cursor at cycle end)."""
+    """Persist the next check in the round-robin (index 0 clears the cursor)."""
     if index <= 0 or index >= len(checks):
         if "rotation" in state:
             state.pop("rotation", None)
@@ -479,6 +492,43 @@ def _monitor_with_retry(mcfg: dict, args, cfg: dict, session: BrowserSession) ->
             if attempt == 1:
                 time.sleep(10)
     raise last  # type: ignore[misc]
+
+
+def ensure_posters(targets: list, state: dict, log) -> bool:
+    """Cache one BookMyShow poster URL per watched movie for the dashboard.
+
+    The web app can't read BookMyShow itself (Cloudflare + no CORS), so the
+    watcher does it. An existing entry — including an empty "no poster" result —
+    is never fetched again, keeping this to one paced request per new movie
+    rather than one per check or per run.
+    """
+    posters = state.get("posters")
+    if not isinstance(posters, dict):
+        posters = {}
+        state["posters"] = posters
+    changed = False
+    for target in targets:
+        url = str(target.get("url") or "").strip()
+        if not url or url in posters:
+            continue
+        label = target.get("name") or url
+        try:
+            poster = fetch_poster(url)
+        except CloudflareBlocked:
+            raise
+        except Exception as exc:  # noqa: BLE001 - a poster must not fail a run
+            log(f"poster: {label} failed ({type(exc).__name__}: {exc}); will retry")
+            continue
+        if poster is None:
+            log(f"poster: could not read {label}; will retry next run")
+            continue
+        posters[url] = poster
+        changed = True
+        if poster:
+            log(f"poster: cached for {label}")
+        else:
+            log(f"poster: no image on the page for {label}")
+    return changed
 
 
 def check_one(
@@ -556,6 +606,7 @@ def check_one(
         try:
             _send(cfg, *alert_email(movie_disp, date_display, buy_url, rows, heads_up=True))
             rec["headsup_venues"] = sorted(headsup | set(new_headsup))
+            rec["headsup_at"] = now_iso()
             changed = True
         except Exception as exc:  # noqa: BLE001
             return changed, (what, f"heads-up email failed: {type(exc).__name__}: {exc}")
@@ -604,6 +655,9 @@ def run_flow(args) -> int:
                 changed |= c
                 if err:
                     errors.append(err)
+            # Cosmetic extras run after the checks so alerts aren't delayed.
+            if not args.dry_run:
+                changed |= ensure_posters(targets, state, log)
         except CloudflareBlocked as exc:
             # A second 429 (or a challenge) means this runner is being
             # throttled; every remaining check would fail identically. Stop,
@@ -615,7 +669,11 @@ def run_flow(args) -> int:
                   flush=True)
 
     if not args.dry_run:
-        changed |= _set_rotation(state, checks, start + processed)
+        if checks:
+            # Round-robin: the cursor wraps past the last check back to check 1.
+            changed |= _set_rotation(state, checks, (start + processed) % len(checks))
+        else:
+            changed |= _set_rotation(state, checks, 0)  # drop any stale cursor
 
     # A 429 on the very last check or two is not a "blocked run": nearly
     # everything was checked and the cursor resumes at the skipped tail next

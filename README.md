@@ -32,14 +32,16 @@ schedule by a free GitHub Actions job, delivered by [Resend](https://resend.com)
     label matches a target theater's format hint (e.g. `IMAX Priya` → IMAX,
     `NSP Elegante (PXL)` → PXL). A check costs 1–3 requests instead of
     base + every variant.
-  - **One paced pass per run.** Every due check runs in the same date-sorted
-    pass, near-term dates first. Requests are paced at `BMS_REQUEST_DELAY`
-    (default 4s ≈ 15 requests/minute), so a ~33-check watchlist finishes in a
-    few minutes every 15-minute run instead of taking 6 runs. If a 429
-    interrupts the pass, the next run resumes at the check that stopped
-    rather than replaying the first ones. `MAX_CHECKS_PER_RUN` (default 40)
-    only caps a run if the watchlist grows beyond it; the remainder continues
-    next run.
+  - **Round-robin checks, one paced pass per run.** Checks are a date-sorted
+    list (near-term dates first). A run starts at its saved cursor, and when
+    it reaches the end of the list it wraps back to check 1 and keeps going
+    until `MAX_CHECKS_PER_RUN` (default 40) checks have run — so a run never
+    ends on a short tail, and a ~33-check watchlist always uses its full
+    budget (the last few checks simply repeat; alert dedupe makes that
+    harmless). Requests are paced at `BMS_REQUEST_DELAY` (default 4s ≈ 15
+    requests/minute), so a pass finishes in a few minutes every 15-minute run.
+    If a 429 interrupts the pass, the next run resumes at the check that
+    stopped rather than replaying the first ones.
   - Why not read the SSR HTML instead? Its embedded venue list is partial
     (the server prerender truncates; the page fetches the rest client-side),
     so using it could hide an opening. The API list is complete.
