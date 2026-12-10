@@ -105,3 +105,23 @@ export const EyeOffIcon = (props) => (
     <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
   </Icon>
 );
+
+export const RefreshIcon = (props) => (
+  <Icon {...props}>
+    <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+    <path d="M21 4v5h-5" />
+  </Icon>
+);
+
+export const ActivityIcon = (props) => (
+  <Icon {...props}>
+    <path d="M3 12h4l3-7 4 14 3-7h4" />
+  </Icon>
+);
+
+export const GitHubIcon = (props) => (
+  <Icon {...props}>
+    <path d="M15 22v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.7-1.6 6.7-7.4a5.8 5.8 0 0 0-1.6-4 5.4 5.4 0 0 0-.1-4s-1.3-.4-4.2 1.6a14.5 14.5 0 0 0-7.6 0C4.3.7 3 1.1 3 1.1a5.4 5.4 0 0 0-.1 4 5.8 5.8 0 0 0-1.6 4c0 5.8 3.4 7 6.7 7.4a3.4 3.4 0 0 0-1 2.6V22" />
+    <path d="M9 18c-4.5 2-5-2-7-2" />
+  </Icon>
+);

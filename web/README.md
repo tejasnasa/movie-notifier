@@ -4,12 +4,15 @@ A token-protected React app that edits the `watchlist.json` the hourly watcher
 reads. Built with [ui-sdk](https://ui-sdk.dev) components, Vite and React 19.
 
 ```
-src/                       the page
+src/                       the page (Watchlist and Activity tabs)
 api/session.js             POST the access token, receive the HttpOnly cookie
 api/watchlist.js           GET / PUT the watchlist
+api/activity.js            GET the alert and check log from state.json
+api/posters.js             GET the cached BMS poster URL per movie
 lib/auth.js                constant-time token check + cookie
-lib/store.js               GitHub Contents API (Vercel) or watchlist.json (local)
+lib/store.js               GitHub Contents API (Vercel) or local repository files
 lib/watchlist.js           normalization and validation shared by every write
+lib/activity.js            turns state.json into the Activity tab's data
 scripts/dev.js             runs Vite and the API together
 scripts/api-server.js      mounts api/*.js on plain http for local development
 ```
@@ -40,14 +43,21 @@ A missing `SITE_TOKEN` fails closed with `503`; a wrong token is `401`.
 
 ## Local development
 
+No Docker and no GitHub setup needed — Node only:
+
 ```sh
 npm install
 cp .env.example .env.local     # set SITE_TOKEN
 npm run dev                    # Vite :5173, API :8787
 ```
 
-With no `GITHUB_TOKEN`, the API writes the repository's `watchlist.json`
-directly, so a local edit shows up in the next `python main.py` run.
+`npm run dev` prints a one-click URL (`http://127.0.0.1:5173/?k=<SITE_TOKEN>`)
+that unlocks the page and sets the login cookie. Without it, open
+`http://127.0.0.1:5173` and paste the token on the unlock screen.
+
+With no `GITHUB_TOKEN` + `GITHUB_REPO`, the API writes the repository's
+`watchlist.json` directly, so a local edit shows up in the next
+`python main.py` run.
 
 ## Deploy
 
@@ -58,6 +68,23 @@ directly, so a local edit shows up in the next `python main.py` run.
 The API commits `watchlist.json` with the GitHub Contents API. A save rewrites
 the whole document, so it is a full-file commit rather than a partial patch.
 
+## Activity tab
+
+The Activity tab reads `state.json`, the file the watcher commits after each
+run, through `GET /api/activity`. It shows the alert and heads-up emails the
+watcher has recorded (one row per movie and date, with IST timestamps) and the
+current status of every tracked date, including the last check error. It is a
+view of what the watcher knows now, not a full mail archive, so an email sent
+before the state file existed will not appear.
+
+## Posters
+
+The watcher caches each movie's BookMyShow poster URL in `state.json`
+(`posters`, keyed by movie URL). `GET /api/posters` serves that map, and the
+ticket stub on each card uses it. A movie with no cached poster — including one
+added since the last watcher run — shows its initials; so does a CDN image that
+fails to load.
+
 ## Tests
 
 ```sh
@@ -65,5 +92,7 @@ npm test
 ```
 
 The suite covers the token gate, adding and saving a movie, the agent bridge
-(every control has a name and an agent can fill the form), and the delete
-confirmation marked `data-agent-confirm`.
+(every control has a name and an agent can fill the form), the delete
+confirmation marked `data-agent-confirm`, both Activity states (records and an
+empty log), and poster/initials fallback. `lib/activity.test.js` covers the
+state-to-activity mapping.

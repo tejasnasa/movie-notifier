@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createAgent } from "@ui-sdk/react/agent";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -16,11 +16,27 @@ function response(body, status = 200) {
 }
 
 let doc;
+let activity;
+let posters;
 let unlocked;
 let fetchMock;
 
+function emptyActivity() {
+  return {
+    generatedAt: "2026-12-09T10:00:00.000Z",
+    lastCommitAt: "",
+    lastHeartbeatAt: "",
+    cloudflare: { consecutiveBlocks: 0, alerted: false, lastBlockedAt: "", lastOkAt: "" },
+    totals: { alerts: 0, headsUp: 0, headsUpDates: 0, open: 0, watching: 0, errors: 0 },
+    emails: [],
+    checks: [],
+  };
+}
+
 beforeEach(() => {
   doc = structuredClone(EMPTY);
+  activity = emptyActivity();
+  posters = {};
   unlocked = true;
   fetchMock = vi.fn(async (url, options = {}) => {
     const method = options.method || "GET";
@@ -39,6 +55,14 @@ beforeEach(() => {
         return response({ doc: structuredClone(doc), storage: "file" });
       }
       return response({ doc: structuredClone(doc), storage: "file" });
+    }
+    if (url === "/api/activity") {
+      if (!unlocked) return response({ error: "unauthorized" }, 401);
+      return response(structuredClone(activity));
+    }
+    if (url === "/api/posters") {
+      if (!unlocked) return response({ error: "unauthorized" }, 401);
+      return response({ posters: structuredClone(posters) });
     }
     return response({ error: "not_found" }, 404);
   });
@@ -131,7 +155,9 @@ test("agent can add a movie through the page's controls", async () => {
   render(<App />);
   await screen.findByRole("heading", { name: "Your watchlist" });
 
-  const snapshot = agent.snapshot().filter((entry) => !entry.offPage && entry.component !== "more");
+  const snapshot = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== "more" && entry.component !== "closed");
   for (const entry of snapshot) {
     expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
   }
@@ -202,4 +228,161 @@ test("removing a movie asks for confirmation and honors data-agent-confirm", asy
   await waitFor(() =>
     expect(screen.queryByRole("heading", { name: "Dune: Part Three" })).toBeNull(),
   );
+});
+
+test("uses a cached BookMyShow poster on the ticket stub", async () => {
+  const url = "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771";
+  const poster =
+    "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/dune-part-three-et00491771-1796455812.jpg";
+  doc = {
+    version: 1,
+    city: "delhi",
+    movies: [
+      {
+        id: "dune",
+        name: "Dune: Part Three",
+        url,
+        dates: ["2026-12-17"],
+        theaters: [],
+      },
+    ],
+  };
+  posters = { [url]: poster };
+
+  const { container } = render(<App />);
+  await screen.findByRole("heading", { name: "Dune: Part Three" });
+
+  const img = container.querySelector("img.stub-poster");
+  expect(img).toBeTruthy();
+  expect(img.getAttribute("src")).toBe(poster);
+  expect(img.getAttribute("alt")).toBe("");
+  expect(container.querySelector(".stub-initials")).toBeNull();
+
+  // A dead CDN link degrades to the initials instead of an empty stub.
+  fireEvent.error(img);
+  expect(container.querySelector("img.stub-poster")).toBeNull();
+  expect(container.querySelector(".stub-initials").textContent).toBe("DP");
+});
+
+test("falls back to initials when no poster is cached", async () => {
+  doc = {
+    version: 1,
+    city: "delhi",
+    movies: [
+      {
+        id: "dune",
+        name: "Dune: Part Three",
+        url: "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+        dates: ["2026-12-17"],
+        theaters: [],
+      },
+    ],
+  };
+
+  const { container } = render(<App />);
+  await screen.findByRole("heading", { name: "Dune: Part Three" });
+  expect(container.querySelector("img.stub-poster")).toBeNull();
+  expect(container.querySelector(".stub-initials").textContent).toBe("DP");
+});
+
+test("activity tab shows sent emails and the state of every tracked date", async () => {
+  const user = userEvent.setup();
+  activity = {
+    generatedAt: "2026-12-09T10:00:00.000Z",
+    lastCommitAt: "2026-12-09T09:30:00+05:30",
+    lastHeartbeatAt: "",
+    cloudflare: { consecutiveBlocks: 0, alerted: false, lastBlockedAt: "", lastOkAt: "" },
+    totals: { alerts: 1, headsUp: 1, headsUpDates: 1, open: 1, watching: 1, errors: 1 },
+    emails: [
+      {
+        id: "dune:alert",
+        kind: "alert",
+        movie: "Dune: Part Three",
+        date: "2026-12-17",
+        at: "2026-12-08T18:47:15+05:30",
+        venues: ["PVR: Select Citywalk, Saket: Delhi"],
+      },
+      {
+        id: "godzilla:heads-up",
+        kind: "heads-up",
+        movie: "Godzilla Minus Zero",
+        date: "2026-12-20",
+        at: "",
+        venues: ["PVR: Priya, New Delhi"],
+      },
+    ],
+    checks: [
+      {
+        id: "dune",
+        movie: "Dune: Part Three",
+        url: "",
+        date: "2026-12-17",
+        status: "open",
+        venues: ["PVR: Select Citywalk, Saket: Delhi"],
+        headsUpVenues: [],
+        notifiedAt: "2026-12-08T18:47:15+05:30",
+        headsupAt: "",
+        error: null,
+        updatedAt: "2026-12-08T18:47:15+05:30",
+      },
+      {
+        id: "godzilla",
+        movie: "Godzilla Minus Zero",
+        url: "",
+        date: "2026-12-20",
+        status: "open_elsewhere",
+        venues: [],
+        headsUpVenues: ["PVR: Priya, New Delhi"],
+        notifiedAt: "",
+        headsupAt: "",
+        error: null,
+        updatedAt: "",
+      },
+      {
+        id: "street-fighter",
+        movie: "Street Fighter",
+        url: "",
+        date: "2026-10-21",
+        status: "watching",
+        venues: [],
+        headsUpVenues: [],
+        notifiedAt: "",
+        headsupAt: "",
+        error: {
+          message: "MonitorError: no showtimes data could be read",
+          at: "2026-11-01T00:11:15+05:30",
+        },
+        updatedAt: "2026-11-01T00:11:15+05:30",
+      },
+    ],
+  };
+
+  render(<App />);
+  await screen.findByRole("heading", { name: "Your watchlist" });
+  await user.click(screen.getByRole("tab", { name: "Activity" }));
+
+  const emails = await screen.findByRole("table", { name: "Sent emails" });
+  expect(within(emails).getByText("Dune: Part Three")).toBeTruthy();
+  expect(within(emails).getByText("Alert email")).toBeTruthy();
+  expect(within(emails).getByText("Heads-up email")).toBeTruthy();
+  expect(within(emails).getByText("PVR: Select Citywalk, Saket: Delhi")).toBeTruthy();
+  expect(within(emails).getByText("Not recorded")).toBeTruthy();
+  expect(within(emails).getByText("08 Dec, 18:47")).toBeTruthy();
+
+  const checks = screen.getByRole("table", { name: "Tracked checks" });
+  expect(within(checks).getByText("Street Fighter")).toBeTruthy();
+  expect(within(checks).getByText("Watching")).toBeTruthy();
+  expect(within(checks).getByText(/no showtimes data could be read/)).toBeTruthy();
+  expect(screen.getByText(/1 check ended in an error/)).toBeTruthy();
+  expect(screen.getByText(/Last watcher commit/)).toBeTruthy();
+});
+
+test("activity tab explains when the watcher has not recorded anything", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByRole("heading", { name: "Your watchlist" });
+  await user.click(screen.getByRole("tab", { name: "Activity" }));
+
+  expect(await screen.findByRole("heading", { name: "Nothing recorded yet" })).toBeTruthy();
+  expect(screen.getByText(/Once the watcher runs/)).toBeTruthy();
 });

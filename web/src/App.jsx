@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@ui-sdk/react/button";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import {
   Toast,
   ToastDescription,
@@ -9,29 +10,40 @@ import {
   ToastTitle,
   createToaster,
 } from "@ui-sdk/react/toast";
-import { getWatchlist, saveWatchlist, unlock } from "./api.js";
+import { getPosters, getWatchlist, saveWatchlist } from "./api.js";
+import { ActivityPanel } from "./components/ActivityPanel.jsx";
 import { MovieCard } from "./components/MovieCard.jsx";
 import { MovieDialog } from "./components/MovieDialog.jsx";
 import { UnlockGate } from "./components/UnlockGate.jsx";
-import { AlertIcon, FilmIcon, PlusIcon } from "./components/icons.jsx";
+import { AlertIcon, ExternalIcon, FilmIcon, GitHubIcon, PlusIcon } from "./components/icons.jsx";
 import { blankMovie } from "./watchlist.js";
+
+const REPO_URL = "https://github.com/tejasnasa/movie-notifier";
 
 export default function App() {
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
   const [doc, setDoc] = useState(null);
+  const [posters, setPosters] = useState({});
   const [savedJson, setSavedJson] = useState("");
   const [storage, setStorage] = useState("");
   const [editor, setEditor] = useState(null);
   const [toaster] = useState(() => createToaster());
 
+  const handleLocked = useCallback(() => setStatus("locked"), []);
+
   useEffect(() => () => toaster.dismiss(), [toaster]);
 
   async function load() {
-    setError("");
     try {
-      const data = await getWatchlist();
+      // Posters are cosmetic: a missing cache must never block the watchlist.
+      const [data, posterData] = await Promise.all([
+        getWatchlist(),
+        getPosters().catch(() => null),
+      ]);
+      setError("");
       setDoc(data.doc);
+      setPosters(posterData?.posters || {});
       setSavedJson(JSON.stringify(data.doc));
       setStorage(data.storage || "");
       setStatus("ready");
@@ -47,28 +59,10 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-
     async function start() {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get("k");
-      if (token) {
-        params.delete("k");
-        const query = params.toString();
-        window.history.replaceState(
-          {},
-          "",
-          `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
-        );
-        try {
-          await unlock(token);
-        } catch {
-          // The gate below handles an invalid bookmark token.
-        }
-      }
       if (!cancelled) await load();
     }
-
-    start();
+    void start();
     return () => {
       cancelled = true;
     };
@@ -96,7 +90,7 @@ export default function App() {
       setStorage(data.storage || "");
       const count = data.doc.movies.length;
       toaster.success("Watchlist saved", {
-        description: `${count} movie${count === 1 ? "" : "s"} checked every hour.`,
+        description: `${count} movie${count === 1 ? "" : "s"} checked every 10 minutes.`,
       });
     } catch (err) {
       if (err?.status === 401) {
@@ -191,7 +185,7 @@ export default function App() {
         <div className="masthead-actions">
           <span className="status-pill">
             <span className="pulse" aria-hidden="true" />
-            Hourly checks
+            Checked every 10 minutes
           </span>
           <Button data-variant="solid" onClick={openAdd} className="add-button">
             <PlusIcon /> Add a movie
@@ -199,57 +193,84 @@ export default function App() {
         </div>
       </header>
 
-      <section className="intro" aria-labelledby="watchlist-heading">
-        <div className="intro-copy">
-          <h2 id="watchlist-heading">Your watchlist</h2>
-          <p>
-            {countLabel} · we email you the moment BookMyShow opens tickets
-            {doc?.city ? ` in ${doc.city}` : ""}.
-          </p>
+      <Tabs defaultValue="watchlist" className="views">
+        <div className="views-nav">
+          <TabsList aria-label="Views">
+            <TabsTab value="watchlist">Watchlist</TabsTab>
+            <TabsTab value="activity">Activity</TabsTab>
+          </TabsList>
+          <a
+            className="repo-link"
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            title="Open the repository on GitHub"
+          >
+            <GitHubIcon size={14} />
+            Repo
+            <ExternalIcon size={11} className="repo-arrow" />
+          </a>
         </div>
-        <div className="intro-controls">
-          <Field className="city-field">
-            <FieldLabel>City</FieldLabel>
-            <Input
-              value={doc?.city || ""}
-              onValueChange={(value) => setDoc((current) => ({ ...current, city: value }))}
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          </Field>
-          <span className={dirty ? "save-state is-dirty" : "save-state"}>
-            <span className="dot" aria-hidden="true" />
-            {dirty ? "Unsaved changes" : "All changes saved"}
-          </span>
-        </div>
-      </section>
 
-      {movies.length === 0 ? (
-        <section className="empty">
-          <span className="empty-icon" aria-hidden="true">
-            <FilmIcon size={26} />
-          </span>
-          <h3>No movies yet</h3>
-          <p>Add a movie, pick the dates you'd go, and the watcher does the refreshing for you.</p>
-          <Button data-variant="solid" onClick={openAdd}>
-            <PlusIcon /> Add your first movie
-          </Button>
-        </section>
-      ) : (
-        <section className="movie-grid" aria-label="Tracked movies">
-          {movies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              movie={movie}
-              onEdit={openEdit}
-              onRemove={removeMovie}
-            />
-          ))}
-        </section>
-      )}
+        <TabsPanel value="watchlist">
+          <section className="intro" aria-labelledby="watchlist-heading">
+            <div className="intro-copy">
+              <h2 id="watchlist-heading">Your watchlist</h2>
+              <p>
+                {countLabel} tracked. We email you the moment BookMyShow opens tickets
+                {doc?.city ? ` in ${doc.city}` : ""}.
+              </p>
+            </div>
+            <div className="intro-controls">
+              <Field className="city-field">
+                <FieldLabel>City</FieldLabel>
+                <Input
+                  value={doc?.city || ""}
+                  onValueChange={(value) => setDoc((current) => ({ ...current, city: value }))}
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+              </Field>
+              <span className={dirty ? "save-state is-dirty" : "save-state"}>
+                <span className="dot" aria-hidden="true" />
+                {dirty ? "Unsaved changes" : "All changes saved"}
+              </span>
+            </div>
+          </section>
+
+          {movies.length === 0 ? (
+            <section className="empty">
+              <span className="empty-icon" aria-hidden="true">
+                <FilmIcon size={26} />
+              </span>
+              <h3>No movies yet</h3>
+              <p>Add a movie, pick the dates you'd go, and the watcher does the refreshing for you.</p>
+              <Button data-variant="solid" onClick={openAdd}>
+                <PlusIcon /> Add your first movie
+              </Button>
+            </section>
+          ) : (
+            <section className="movie-list" aria-label="Tracked movies">
+              {movies.map((movie) => (
+                <MovieCard
+                  key={movie.id}
+                  movie={movie}
+                  poster={posters[movie.url]}
+                  onEdit={openEdit}
+                  onRemove={removeMovie}
+                />
+              ))}
+            </section>
+          )}
+        </TabsPanel>
+
+        <TabsPanel value="activity">
+          <ActivityPanel onLocked={handleLocked} />
+        </TabsPanel>
+      </Tabs>
 
       <footer className="foot">
-        <span>Alerts are sent by GitHub Actions, once an hour.</span>
+        <span>The watcher checks BookMyShow every 10 minutes and emails you when tickets open.</span>
         <span>
           {storage === "github"
             ? "Saved to watchlist.json in the repository."

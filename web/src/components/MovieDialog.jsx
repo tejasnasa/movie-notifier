@@ -93,12 +93,12 @@ export function MovieDialog({ editor, onClose, onCommit }) {
     >
       <DialogBackdrop />
       <DialogContent className="movie-dialog">
-        <form className="movie-form" onSubmit={commit} noValidate>
+        <form className="movie-form" onSubmit={commit} noValidate autoComplete="off">
           <div className="dialog-stack">
             <DialogTitle>{isNew ? "Add movie" : "Edit movie"}</DialogTitle>
             <DialogDescription>
-              The watcher checks these dates on BookMyShow every hour and emails you when tickets
-              open.
+              The watcher checks these dates on BookMyShow every 10 minutes and emails you when
+              tickets open.
             </DialogDescription>
           </div>
 

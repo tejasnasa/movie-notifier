@@ -46,6 +46,21 @@ export function todayIso() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+const TIMESTAMP_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "Asia/Kolkata",
+});
+
+export function formatTimestamp(iso) {
+  if (!iso) return "Not recorded";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "Not recorded" : TIMESTAMP_FORMAT.format(date);
+}
+
 export function isBmsUrl(value) {
   try {
     const url = new URL(value);
