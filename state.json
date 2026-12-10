@@ -435,18 +435,19 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-10T08:12:40+05:30",
+  "last_commit_at": "2026-12-10T08:22:43+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 2,
-    "last_blocked_at": "2026-12-10T08:12:40+05:30",
-    "alerted": false,
-    "last_ok_at": "2026-12-09T16:31:49+05:30"
+    "consecutive_blocks": 3,
+    "last_blocked_at": "2026-12-10T08:22:43+05:30",
+    "alerted": true,
+    "last_ok_at": "2026-12-09T16:31:49+05:30",
+    "alerted_at": "2026-12-10T08:22:43+05:30"
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
-      "date": "2026-12-24"
+      "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
+      "date": "2026-12-15"
     }
   }
 }
