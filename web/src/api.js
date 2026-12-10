@@ -43,6 +43,14 @@ export function getWatchlist() {
   return request("/api/watchlist");
 }
 
+export function getActivity() {
+  return request("/api/activity");
+}
+
+export function getPosters() {
+  return request("/api/posters");
+}
+
 export function saveWatchlist(doc) {
   return request("/api/watchlist", {
     method: "PUT",

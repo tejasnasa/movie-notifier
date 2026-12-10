@@ -4,6 +4,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import watchlistHandler from "../api/watchlist.js";
+import activityHandler from "../api/activity.js";
+import postersHandler from "../api/posters.js";
 import sessionHandler from "../api/session.js";
 
 const WEB_ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -16,6 +18,8 @@ await loadEnvLocal();
 
 const ROUTES = {
   "/api/watchlist": watchlistHandler,
+  "/api/activity": activityHandler,
+  "/api/posters": postersHandler,
   "/api/session": sessionHandler,
 };
 
