@@ -447,7 +447,7 @@ def plan_checks(checks: list, state: dict, log) -> tuple[list, int]:
                 if target["url"] == ref.get("url") and iso_date == ref.get("date"):
                     start = index
                     break
-    limit = _env_int("MAX_CHECKS_PER_RUN", 40)
+    limit = _env_int("MAX_CHECKS_PER_RUN", 12)
     take = total if limit <= 0 else min(limit, total * MAX_CYCLES_PER_RUN)
     order = checks[start:] + checks[:start]
     selected = [order[i % total] for i in range(take)]
