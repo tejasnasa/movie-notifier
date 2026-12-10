@@ -435,19 +435,20 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-10T09:02:58+05:30",
+  "last_commit_at": "2026-12-10T09:08:12+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 7,
+    "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-10T09:02:58+05:30",
-    "alerted": true,
-    "last_ok_at": "2026-12-09T16:31:49+05:30",
+    "alerted": false,
+    "last_ok_at": "2026-12-10T09:08:12+05:30",
     "alerted_at": "2026-12-10T08:22:43+05:30"
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
-      "date": "2026-12-22"
+      "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
+      "date": "2026-12-23"
     }
-  }
+  },
+  "posters": {}
 }
