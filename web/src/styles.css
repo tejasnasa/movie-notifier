@@ -517,16 +517,28 @@ a:focus-visible {
 
 .ticket-stub.has-poster {
   position: relative;
+  justify-content: flex-start;
   padding: 7px;
   overflow: hidden;
 }
 
-.stub-poster {
-  position: absolute;
-  inset: 7px;
-  width: calc(100% - 14px);
-  height: calc(100% - 14px);
+/* Cinema posters are 2:3. Keep that ratio instead of letting the image
+   stretch/crop to the ticket's content height. */
+.stub-poster-frame {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(20, 20, 22, 0.18);
   border-radius: 1px;
+  background: #17171a;
+}
+
+.stub-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -1385,7 +1397,7 @@ a:focus-visible {
   }
 
   .movie-card {
-    --stub-w: 82px;
+    --stub-w: clamp(82px, 28vw, 118px);
   }
 
   .stub-initials {

@@ -28,15 +28,17 @@ export function MovieCard({ movie, onEdit, onRemove, poster }) {
       <div className={showPoster ? "ticket-stub has-poster" : "ticket-stub"} aria-hidden="true">
         {showPoster ? (
           <>
-            <img
-              className="stub-poster"
-              src={poster}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setFailedPoster(poster)}
-            />
+            <div className="stub-poster-frame">
+              <img
+                className="stub-poster"
+                src={poster}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setFailedPoster(poster)}
+              />
+            </div>
             <span className="stub-count stub-count-badge">
               {movie.dates.length} {movie.dates.length === 1 ? "date" : "dates"}
             </span>
