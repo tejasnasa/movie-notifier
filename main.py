@@ -501,6 +501,9 @@ def ensure_posters(targets: list, state: dict, log) -> bool:
     watcher does it. An existing entry — including an empty "no poster" result —
     is never fetched again, keeping this to one paced request per new movie
     rather than one per check or per run.
+
+    Never raises CloudflareBlocked: this is cosmetic and must not stop the
+    showtime checks or an alert.
     """
     posters = state.get("posters")
     if not isinstance(posters, dict):
@@ -514,8 +517,11 @@ def ensure_posters(targets: list, state: dict, log) -> bool:
         label = target.get("name") or url
         try:
             poster = fetch_poster(url)
-        except CloudflareBlocked:
-            raise
+        except CloudflareBlocked as exc:
+            # Posters are cosmetic. Stop the poster pass on a block, but let
+            # the showtime checks continue; they raise their own block error.
+            log(f"poster: {label} blocked ({exc}); will retry next run")
+            break
         except Exception as exc:  # noqa: BLE001 - a poster must not fail a run
             log(f"poster: {label} failed ({type(exc).__name__}: {exc}); will retry")
             continue
@@ -648,6 +654,11 @@ def run_flow(args) -> int:
     # One shared browser for the whole run; only started if some check
     # actually needs the browser fallback.
     with BrowserSession(headless=cfg["headless"]) as session:
+        # Cache posters before the checks. A 429 on a showtime check aborts the
+        # run, so doing this afterward meant blocked runs never cached posters.
+        # ensure_posters() is non-fatal: a poster error won't abort the checks.
+        if not args.dry_run:
+            changed |= ensure_posters(targets, state, log)
         try:
             for target, iso_date in selected:
                 c, err = check_one(target, iso_date, state, cfg, args, session, city)
@@ -655,9 +666,6 @@ def run_flow(args) -> int:
                 changed |= c
                 if err:
                     errors.append(err)
-            # Cosmetic extras run after the checks so alerts aren't delayed.
-            if not args.dry_run:
-                changed |= ensure_posters(targets, state, log)
         except CloudflareBlocked as exc:
             # A second 429 (or a challenge) means this runner is being
             # throttled; every remaining check would fail identically. Stop,
