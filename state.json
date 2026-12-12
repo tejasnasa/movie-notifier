@@ -378,7 +378,7 @@
       "movie": "Club Kid",
       "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
       "date": "20261214",
-      "status": "watching"
+      "status": "open_elsewhere"
     },
     "03dc62c1a078c01b": {
       "movie": "Club Kid",
@@ -435,7 +435,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-12T19:01:51+05:30",
+  "last_commit_at": "2026-12-12T19:31:59+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
