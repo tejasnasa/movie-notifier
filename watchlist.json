@@ -45,30 +45,6 @@
           "format": "pxl"
         }
       ]
-    },
-    {
-      "id": "5598285f-5520-4e32-bb6d-97de2c32b592",
-      "name": "Club Kid",
-      "url": "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461",
-      "dates": [
-        "2026-12-11",
-        "2026-12-14",
-        "2026-12-15"
-      ],
-      "theaters": [
-        {
-          "match": "elegante",
-          "label": "Elegante"
-        },
-        {
-          "match": "pacific nsp",
-          "label": "Pacific NSP"
-        },
-        {
-          "match": "priya",
-          "label": "Priya"
-        }
-      ]
     }
   ]
 }
