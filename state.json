@@ -175,13 +175,13 @@
       "movie": "Dune: Part Three",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "date": "20261221",
-      "status": "watching"
+      "status": "open_elsewhere"
     },
     "12356b96130bbffd": {
       "movie": "Dune: Part Three",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "date": "20261222",
-      "status": "watching"
+      "status": "open_elsewhere"
     },
     "89e087407d70d837": {
       "movie": "Avengers: Doomsday",
@@ -420,7 +420,7 @@
       "movie": "Dune: Part Three",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "date": "20261223",
-      "status": "watching"
+      "status": "open_elsewhere"
     },
     "55cb5f97fed9e0bd": {
       "movie": "Avengers: Doomsday",
@@ -435,7 +435,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-16T11:21:56+05:30",
+  "last_commit_at": "2026-12-16T15:02:13+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
