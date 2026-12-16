@@ -233,7 +233,7 @@
       "movie": "Avengers: Doomsday",
       "url": "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706",
       "date": "20261222",
-      "status": "open_elsewhere"
+      "status": "watching"
     },
     "a51637254b8747e4": {
       "movie": "Dune",
@@ -435,7 +435,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-16T15:12:03+05:30",
+  "last_commit_at": "2026-12-16T17:42:06+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
