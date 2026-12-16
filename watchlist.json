@@ -1,7 +1,10 @@
 {
   "version": 1,
   "city": "delhi",
-  "recipients": [],
+  "recipients": [
+    "tejasnasa05@gmail.com",
+    "prantikmaitra123@gmail.com"
+  ],
   "movies": [
     {
       "id": "dune-part-three",
