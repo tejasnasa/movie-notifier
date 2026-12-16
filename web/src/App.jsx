@@ -14,6 +14,7 @@ import { getPosters, getWatchlist, saveWatchlist } from "./api.js";
 import { ActivityPanel } from "./components/ActivityPanel.jsx";
 import { MovieCard } from "./components/MovieCard.jsx";
 import { MovieDialog } from "./components/MovieDialog.jsx";
+import { RecipientsPanel } from "./components/RecipientsPanel.jsx";
 import { UnlockGate } from "./components/UnlockGate.jsx";
 import { AlertIcon, ExternalIcon, FilmIcon, GitHubIcon, PlusIcon } from "./components/icons.jsx";
 import { blankMovie } from "./watchlist.js";
@@ -42,9 +43,10 @@ export default function App() {
         getPosters().catch(() => null),
       ]);
       setError("");
-      setDoc(data.doc);
+      const nextDoc = { ...data.doc, recipients: data.doc.recipients || [] };
+      setDoc(nextDoc);
       setPosters(posterData?.posters || {});
-      setSavedJson(JSON.stringify(data.doc));
+      setSavedJson(JSON.stringify(nextDoc));
       setStorage(data.storage || "");
       setStatus("ready");
     } catch (err) {
@@ -237,6 +239,13 @@ export default function App() {
               </span>
             </div>
           </section>
+
+          <RecipientsPanel
+            recipients={doc?.recipients || []}
+            onChange={(recipients) =>
+              setDoc((current) => (current ? { ...current, recipients } : current))
+            }
+          />
 
           {movies.length === 0 ? (
             <section className="empty">

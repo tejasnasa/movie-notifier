@@ -66,7 +66,7 @@ def send_email(
     if not api_key:
         raise EmailSendError("RESEND_API_KEY is empty")
     if not to:
-        raise EmailSendError("EMAIL_TO has no addresses")
+        raise EmailSendError("no recipients: add at least one alert email in the watchlist UI")
     payload = {
         "from": from_,
         "to": list(to),

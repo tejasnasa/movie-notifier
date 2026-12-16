@@ -60,11 +60,11 @@ jobs:
 
       - name: Run notifier
         env:
-          # Movies/dates/theaters are hard-coded in main.py (TARGETS). Only
-          # email settings come from here.
+          # Movies, dates, theaters and alert recipients come from
+          # watchlist.json (edited in the web dashboard). Only the Resend key
+          # and sender live here.
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM || secrets.EMAIL_FROM }}
-          EMAIL_TO: ${{ vars.EMAIL_TO || secrets.EMAIL_TO }}
           DUMP: ${{ github.event.inputs.debug || github.event.client_payload.debug || 'false' }}
           HEADLESS: "false"
         run: xvfb-run -a --server-args="-screen 0 1440x900x24" python main.py

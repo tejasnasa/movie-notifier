@@ -130,6 +130,32 @@ test("adds a movie with a date and theater, then saves it", async () => {
   });
 });
 
+test("manages multiple alert emails and saves them", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByRole("heading", { name: "Your watchlist" });
+
+  const input = screen.getByLabelText("Email address");
+  await user.type(input, "first@example.com");
+  await user.click(screen.getByRole("button", { name: "Add email" }));
+  await user.type(input, "second@example.com");
+  await user.click(screen.getByRole("button", { name: "Add email" }));
+
+  const list = screen.getByRole("list", { name: "Alert recipients" });
+  expect(within(list).getByText("first@example.com")).toBeTruthy();
+  expect(within(list).getByText("second@example.com")).toBeTruthy();
+
+  await user.type(input, "not-an-email");
+  await user.click(screen.getByRole("button", { name: "Add email" }));
+  expect(await screen.findByText("That isn't an email address.")).toBeTruthy();
+
+  await user.click(screen.getByRole("button", { name: "Remove first@example.com" }));
+  expect(within(list).queryByText("first@example.com")).toBeNull();
+
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(doc.recipients).toEqual(["second@example.com"]));
+});
+
 test("cancelling the editor adds nothing and requires a date to save", async () => {
   const user = userEvent.setup();
   render(<App />);
@@ -162,7 +188,7 @@ test("agent can add a movie through the page's controls", async () => {
     expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
   }
   const labels = snapshot.map((entry) => entry.label);
-  for (const label of ["Add a movie", "City", "Add your first movie"]) {
+  for (const label of ["Add a movie", "City", "Add your first movie", "Email address", "Add email"]) {
     expect(labels, `${label} is missing from the snapshot`).toContain(label);
   }
 

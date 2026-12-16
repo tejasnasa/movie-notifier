@@ -1,6 +1,7 @@
 {
   "version": 1,
   "city": "delhi",
+  "recipients": [],
   "movies": [
     {
       "id": "dune-part-three",

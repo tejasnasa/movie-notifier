@@ -1,7 +1,8 @@
 # Movie Notifier watchlist
 
 A token-protected React app that edits the `watchlist.json` the hourly watcher
-reads. Built with [ui-sdk](https://ui-sdk.dev) components, Vite and React 19.
+reads — the movies to track and the email addresses that get the alerts. Built
+with [ui-sdk](https://ui-sdk.dev) components, Vite and React 19.
 
 ```
 src/                       the page (Watchlist and Activity tabs)
@@ -68,6 +69,14 @@ With no `GITHUB_TOKEN` + `GITHUB_REPO`, the API writes the repository's
 The API commits `watchlist.json` with the GitHub Contents API. A save rewrites
 the whole document, so it is a full-file commit rather than a partial patch.
 
+## Alert emails
+
+The **Alert emails** panel on the Watchlist tab edits the `recipients` list in
+`watchlist.json`. Add as many addresses as you like; the watcher emails every
+one of them on each alert. Recipients save with the rest of the watchlist, so
+the usual **Save changes** button commits them. If the list is empty, the
+watcher refuses to run rather than silently sending nothing.
+
 ## Activity tab
 
 The Activity tab reads `state.json`, the file the watcher commits after each
@@ -91,8 +100,8 @@ fails to load.
 npm test
 ```
 
-The suite covers the token gate, adding and saving a movie, the agent bridge
-(every control has a name and an agent can fill the form), the delete
-confirmation marked `data-agent-confirm`, both Activity states (records and an
-empty log), and poster/initials fallback. `lib/activity.test.js` covers the
-state-to-activity mapping.
+The suite covers the token gate, adding and saving a movie, adding and removing
+alert emails, the agent bridge (every control has a name and an agent can fill
+the form), the delete confirmation marked `data-agent-confirm`, both Activity
+states (records and an empty log), and poster/initials fallback.
+`lib/activity.test.js` covers the state-to-activity mapping.

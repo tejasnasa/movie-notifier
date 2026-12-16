@@ -101,21 +101,25 @@ Repo → *Settings* → *Secrets and variables* → *Actions*:
 |------------------|---------------------------|----------|
 | `RESEND_API_KEY` | Resend API key (`re_...`) | yes      |
 
-- **Variables tab** → *New repository variable* — everything else (these are
-  visible and editable without touching secrets):
+- **Variables tab** → *New repository variable* — the sender:
 
 | Variable       | Value                                              | Required |
 |----------------|----------------------------------------------------|----------|
 | `EMAIL_FROM`   | `Movie Notifier <alerts@your-domain.in>`           | yes      |
-| `EMAIL_TO`     | comma-separated recipients                         | yes      |
+
+**Recipients are set in the dashboard, not on GitHub.** Add as many addresses
+as you like under **Alert emails** in `web/`; they are saved in
+`watchlist.json` and every alert goes to all of them.
 
 Movies, dates, city and theaters live in **`watchlist.json`** at the repo
 root. Edit it with the web dashboard (below) or by hand. When the file is
 absent the bot falls back to the hard-coded `TARGETS` in `main.py`.
 
-The workflow falls back to the old secret names (`vars.X || secrets.X`), so
-if you had already created the email settings as secrets, they keep working —
-but new setups should use variables (they're easier to update later).
+The workflow falls back to the old secret name for the sender
+(`vars.EMAIL_FROM || secrets.EMAIL_FROM`), so an existing `EMAIL_FROM` secret
+keeps working — but new setups should use a variable (it's easier to update
+later). `EMAIL_TO` is ignored when the watchlist has recipients; it remains a
+local `.env` fallback for runs without a `watchlist.json`.
 
 ### The watchlist dashboard (`web/`)
 
@@ -138,9 +142,10 @@ The watcher picks the new list up on its next hourly run.
 3. Deploy, then open `https://<project>.vercel.app/?k=<SITE_TOKEN>` once.
    The token goes into an HttpOnly cookie and is stripped from the URL; after
    that you can bookmark the plain URL.
-4. Add a movie with its BookMyShow link, pick the dates on the calendar, and
-   press **Save changes**. The dashboard commits `watchlist.json`; the next
-   Actions run reads it.
+4. Add the alert email addresses under **Alert emails**, then add a movie with
+   its BookMyShow link, pick the dates on the calendar, and press **Save
+   changes**. The dashboard commits `watchlist.json`; the next Actions run
+   reads it.
 
 **Local**
 
@@ -291,7 +296,7 @@ Notes:
 | `state_store.py`              | state.json + git heartbeat commit      |
 | `.github/workflows/notify.yml`| hourly cron job                        |
 | `state.json`                  | alert memory (committed to repo)       |
-| `watchlist.json`              | movies, dates, city and theaters to watch |
+| `watchlist.json`              | movies, dates, city, theaters and alert recipients |
 | `web/`                        | token-protected React dashboard that edits it |
 
 ## Debugging a failing run

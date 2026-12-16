@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """movie-notifier — watch BookMyShow for ticket availability and email an alert.
 
-What to watch comes from watchlist.json at the repository root, which the web UI
-in web/ edits. The hard-coded TARGETS below are the fallback when that file is
-absent. Only the email settings come from the environment (RESEND_API_KEY,
-EMAIL_FROM, EMAIL_TO — GitHub Actions secrets/variables, or a .env file locally).
+What to watch — and who gets the alerts — comes from watchlist.json at the
+repository root, which the web UI in web/ edits. The hard-coded TARGETS below are
+the fallback when that file is absent. Only the Resend key and sender come from
+the environment (RESEND_API_KEY, EMAIL_FROM — GitHub Actions secrets/variables,
+or a .env file locally).
 
 State is kept in state.json and committed back to the repo on GitHub Actions,
 so every venue is alerted exactly once.
@@ -104,15 +105,39 @@ class ConfigError(Exception):
     pass
 
 
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _recipients(data: dict) -> list[str]:
+    """Read the alert recipients the web UI saves into watchlist.json."""
+    raw = data.get("recipients")
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ConfigError("watchlist.json recipients must be a list")
+    found: dict[str, str] = {}
+    for entry in raw:
+        if not isinstance(entry, str):
+            raise ConfigError("watchlist.json recipients must be email addresses")
+        address = entry.strip()
+        if not address:
+            continue
+        if len(address) > 254 or not EMAIL_RE.match(address):
+            raise ConfigError(f"watchlist.json has an invalid email recipient: {address}")
+        found.setdefault(address.lower(), address)
+    return list(found.values())
+
+
 def _humanize(value: str) -> str:
     return " ".join(word[:1].upper() + word[1:] for word in value.split())
 
 
-def load_watchlist() -> tuple[str, list[dict]] | None:
-    """Read (city, targets) from watchlist.json, or None when it is absent.
+def load_watchlist() -> tuple[str, list[dict], list[str]] | None:
+    """Read (city, targets, recipients) from watchlist.json, or None when absent.
 
     The file is written by the web UI in web/. Its shape is:
-      { "city": "delhi", "movies": [{ "name", "url", "dates", "theaters" }] }
+      { "city": "delhi", "recipients": ["you@example.com"],
+        "movies": [{ "name", "url", "dates", "theaters" }] }
     where each theater is {"match": "priya", "label": "IMAX Priya", "format": None}.
     """
     if not WATCHLIST_FILE.exists():
@@ -124,6 +149,7 @@ def load_watchlist() -> tuple[str, list[dict]] | None:
     if not isinstance(data, dict) or not isinstance(data.get("movies"), list):
         raise ConfigError("watchlist.json must contain a movies list")
 
+    recipients = _recipients(data)
     city = str(data.get("city") or CITY).strip().lower() or CITY
     targets: list[dict] = []
     for index, movie in enumerate(data["movies"]):
@@ -159,7 +185,7 @@ def load_watchlist() -> tuple[str, list[dict]] | None:
                 theaters.append((label, needle, fmt))
 
         targets.append({"name": name, "url": url, "dates": sorted(set(dates)), "theaters": theaters})
-    return city, targets
+    return city, targets, recipients
 
 
 def log(msg: str) -> None:
@@ -200,15 +226,19 @@ def _env(name: str, *, required: bool = False) -> str:
     return val
 
 
-def load_email_config(*, required: bool) -> dict:
+def load_email_config(*, required: bool, recipients: list[str] | None = None) -> dict:
+    addresses = list(recipients or [])
+    if not addresses:
+        # EMAIL_TO is only a fallback when the watchlist has no recipients.
+        addresses = [r for r in (x.strip() for x in re.split(r"[;,]", _env("EMAIL_TO"))) if r]
     cfg = {
         "resend_api_key": _env("RESEND_API_KEY", required=required),
         "email_from": _env("EMAIL_FROM", required=required),
-        "recipients": [r for r in (x.strip() for x in re.split(r"[;,]", _env("EMAIL_TO", required=required))) if r],
+        "recipients": addresses,
         "headless": os.getenv("HEADLESS", "false").strip().lower() == "true",
     }
     if required and not cfg["recipients"]:
-        raise ConfigError("EMAIL_TO must contain at least one email address")
+        raise ConfigError("no alert recipients: add at least one email in the watchlist UI")
     return cfg
 
 
@@ -624,18 +654,20 @@ def check_one(
 def run_flow(args) -> int:
     load_dotenv()
     try:
-        cfg = load_email_config(required=not args.dry_run)
-    except ConfigError as exc:
-        log(f"CONFIG ERROR: {exc}")
-        return 2
-
-    try:
         loaded = load_watchlist()
     except ConfigError as exc:
         log(f"CONFIG ERROR: {exc}")
         return 2
-    city, targets = loaded if loaded else (CITY, TARGETS)
+    city, targets, recipients = loaded if loaded else (CITY, TARGETS, [])
+
+    try:
+        cfg = load_email_config(required=not args.dry_run, recipients=recipients)
+    except ConfigError as exc:
+        log(f"CONFIG ERROR: {exc}")
+        return 2
     log(f"watchlist: {len(targets)} movie(s) in {city}" + ("" if loaded else " (hard-coded TARGETS)"))
+    if cfg["recipients"]:
+        log(f"alerts: {len(cfg['recipients'])} recipient(s)")
 
     state = load_state(STATE_FILE)
     today = datetime.now(IST).date().isoformat()

@@ -71,6 +71,13 @@ export function isBmsUrl(value) {
   }
 }
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isEmail(value) {
+  const email = String(value || "").trim();
+  return email.length <= 254 && EMAIL.test(email);
+}
+
 export function paletteFor(name) {
   const palettes = [
     ["#6b4a24", "#c58a3b"],

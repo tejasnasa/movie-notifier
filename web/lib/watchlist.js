@@ -9,17 +9,20 @@ const LIMITS = {
   movies: 60,
   dates: 120,
   theaters: 40,
+  recipients: 20,
   name: 200,
   url: 2000,
   city: 120,
   theater: 200,
   format: 80,
+  email: 254,
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function emptyDoc() {
-  return { version: 1, city: "delhi", movies: [] };
+  return { version: 1, city: "delhi", recipients: [], movies: [] };
 }
 
 function text(value, label, max) {
@@ -74,6 +77,25 @@ function checkDates(value) {
   return [...seen].sort();
 }
 
+function checkRecipients(value) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new ValidationError("Email recipients must be a list");
+  if (value.length > LIMITS.recipients) {
+    throw new ValidationError(`Add at most ${LIMITS.recipients} email recipients`);
+  }
+  const seen = new Set();
+  for (const entry of value) {
+    if (typeof entry !== "string") throw new ValidationError("Each email recipient must be text");
+    const email = entry.trim();
+    if (!email) continue;
+    if (email.length > LIMITS.email || !EMAIL.test(email)) {
+      throw new ValidationError(`${email} is not an email address`);
+    }
+    seen.add(email.toLowerCase());
+  }
+  return [...seen];
+}
+
 function checkTheaters(value) {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new ValidationError("Theaters must be a list");
@@ -115,6 +137,7 @@ export function normalizeDoc(input) {
   return {
     version: 1,
     city: (optionalText(input.city, "City", LIMITS.city) || "delhi").toLowerCase(),
+    recipients: checkRecipients(input.recipients),
     movies: clean,
   };
 }
