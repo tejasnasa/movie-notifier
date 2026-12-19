@@ -428,7 +428,11 @@
       "movie": "Dune: Part Three",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "date": "20261223",
-      "status": "watching"
+      "status": "open",
+      "notified_venues": [
+        "PVR IMAX with Laser, Priya: Delhi"
+      ],
+      "notified_at": "2026-12-19T20:40:50+05:30"
     },
     "55cb5f97fed9e0bd": {
       "movie": "Avengers: Doomsday",
@@ -441,9 +445,21 @@
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "date": "20261224",
       "status": "watching"
+    },
+    "9c4b2e2e7b9a2744": {
+      "movie": "Dune: Part Three",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "20261228",
+      "status": "watching"
+    },
+    "dbcd5ac9d9bbdd68": {
+      "movie": "Dune: Part Three",
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "20261229",
+      "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-19T19:56:04+05:30",
+  "last_commit_at": "2026-12-19T20:42:05+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -456,5 +472,11 @@
     "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/dune-part-three-et00491771-1796455812.jpg",
     "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/avengers-doomsday-et00439706-1796383342.jpg",
     "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/club-kid-et00526461-1795765012.jpg"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "2026-12-28"
+    }
   }
 }
