@@ -2,8 +2,7 @@
   "version": 1,
   "city": "delhi",
   "recipients": [
-    "tejasnasa05@gmail.com",
-    "prantikmaitra123@gmail.com"
+    "mehulmkkaushik@gmail.com"
   ],
   "movies": [
     {
@@ -11,8 +10,10 @@
       "name": "Dune: Part Three",
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "dates": [
-        "2026-12-21",
-        "2026-12-22"
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-28",
+        "2026-12-29"
       ],
       "theaters": [
         {
