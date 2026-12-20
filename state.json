@@ -459,11 +459,11 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-20T17:02:11+05:30",
+  "last_commit_at": "2026-12-20T17:10:57+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 0,
-    "last_blocked_at": "2026-12-20T16:31:12+05:30",
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-20T17:10:57+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-20T16:42:06+05:30",
     "alerted_at": "2026-12-10T08:22:43+05:30"
@@ -472,5 +472,11 @@
     "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/dune-part-three-et00491771-1796455812.jpg",
     "https://in.bookmyshow.com/movies/delhi/avengers-doomsday/ET00439706": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/avengers-doomsday-et00439706-1796383342.jpg",
     "https://in.bookmyshow.com/movies/delhi/club-kid/ET00526461": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/club-kid-et00526461-1795765012.jpg"
+  },
+  "rotation": {
+    "next": {
+      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "date": "2026-12-24"
+    }
   }
 }
