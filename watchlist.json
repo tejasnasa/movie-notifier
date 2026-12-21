@@ -2,23 +2,130 @@
   "version": 1,
   "city": "delhi",
   "recipients": [
-    "mehulmkkaushik@gmail.com"
+    "tejasnasa05@gmail.com"
   ],
   "movies": [
     {
-      "id": "dune-part-three",
-      "name": "Dune: Part Three",
-      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
+      "id": "538bd497-48d9-4f2b-9bbe-309b378b127c",
+      "name": "Josephine",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
       "dates": [
-        "2026-12-23",
-        "2026-12-24",
-        "2026-12-28",
-        "2026-12-29"
+        "2027-01-04",
+        "2027-01-05",
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-18",
+        "2027-01-19"
       ],
       "theaters": [
         {
           "match": "priya",
-          "label": "IMAX Priya"
+          "label": "Priya"
+        },
+        {
+          "match": "elegante",
+          "label": "Elegante"
+        },
+        {
+          "match": "vishal",
+          "label": "Vishal"
+        },
+        {
+          "match": "pacific nsp",
+          "label": "Pacific NSP"
+        }
+      ]
+    },
+    {
+      "id": "19d36a76-686f-4f36-b5b7-2110934c9292",
+      "name": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "dates": [
+        "2027-01-04",
+        "2027-01-05",
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-18",
+        "2027-01-19"
+      ],
+      "theaters": [
+        {
+          "match": "priya",
+          "label": "Priya"
+        },
+        {
+          "match": "elegante",
+          "label": "Elegante"
+        },
+        {
+          "match": "vishal",
+          "label": "Vishal"
+        },
+        {
+          "match": "pacific nsp",
+          "label": "Pacific NSP"
+        }
+      ]
+    },
+    {
+      "id": "d236d095-f866-4f7f-805d-8cefc9c8cd70",
+      "name": "The Debut",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "dates": [
+        "2027-01-04",
+        "2027-01-05",
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-18",
+        "2027-01-19"
+      ],
+      "theaters": [
+        {
+          "match": "priya",
+          "label": "Priya"
+        },
+        {
+          "match": "elegante",
+          "label": "Elegante"
+        },
+        {
+          "match": "vishal",
+          "label": "Vishal"
+        },
+        {
+          "match": "pacific nsp",
+          "label": "Pacific NSP"
+        }
+      ]
+    },
+    {
+      "id": "b8f885aa-49b2-4789-a32f-15ed9cc97216",
+      "name": "Werewulf",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
+      "dates": [
+        "2027-01-04",
+        "2027-01-05",
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-18",
+        "2027-01-19"
+      ],
+      "theaters": [
+        {
+          "match": "priya",
+          "label": "Priya"
+        },
+        {
+          "match": "elegante",
+          "label": "Elegante"
+        },
+        {
+          "match": "pacific nsp",
+          "label": "Pacific NSP"
+        },
+        {
+          "match": "vishal",
+          "label": "Vishal"
         }
       ]
     }
