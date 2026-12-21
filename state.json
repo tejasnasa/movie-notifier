@@ -517,9 +517,69 @@
       "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
       "date": "20270111",
       "status": "watching"
+    },
+    "9f883618c1cbf2d8": {
+      "movie": "The Debut",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "date": "20270111",
+      "status": "watching"
+    },
+    "afdf722f1ee821f4": {
+      "movie": "Werewulf",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
+      "date": "20270111",
+      "status": "watching"
+    },
+    "a50f0f5ea64b3770": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "20270112",
+      "status": "watching"
+    },
+    "8041c51f2bd43b51": {
+      "movie": "Josephine",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
+      "date": "20270112",
+      "status": "watching"
+    },
+    "d225a336ba9144c6": {
+      "movie": "The Debut",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "date": "20270112",
+      "status": "watching"
+    },
+    "1b3569a4cf99c0a7": {
+      "movie": "Werewulf",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
+      "date": "20270112",
+      "status": "watching"
+    },
+    "fcbdf622aa223190": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "20270118",
+      "status": "watching"
+    },
+    "05b41853c1bf9e91": {
+      "movie": "Josephine",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
+      "date": "20270118",
+      "status": "watching"
+    },
+    "a5bb7e8f4f91a83f": {
+      "movie": "The Debut",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "date": "20270118",
+      "status": "watching"
+    },
+    "d44d62941bae7e5e": {
+      "movie": "Werewulf",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
+      "date": "20270118",
+      "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-21T11:41:30+05:30",
+  "last_commit_at": "2026-12-21T11:51:45+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -535,8 +595,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
-      "date": "2027-01-11"
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "2027-01-19"
     }
   }
 }
