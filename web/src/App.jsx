@@ -240,13 +240,6 @@ export default function App() {
             </div>
           </section>
 
-          <RecipientsPanel
-            recipients={doc?.recipients || []}
-            onChange={(recipients) =>
-              setDoc((current) => (current ? { ...current, recipients } : current))
-            }
-          />
-
           {movies.length === 0 ? (
             <section className="empty">
               <span className="empty-icon" aria-hidden="true">
