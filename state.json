@@ -457,9 +457,69 @@
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
       "date": "20261229",
       "status": "watching"
+    },
+    "c415857f501f6710": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "20270104",
+      "status": "watching"
+    },
+    "79a261a5a9b2a303": {
+      "movie": "Josephine",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
+      "date": "20270104",
+      "status": "watching"
+    },
+    "ba9fcd49919c02b4": {
+      "movie": "The Debut",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "date": "20270104",
+      "status": "watching"
+    },
+    "5215a75eacb8a6cb": {
+      "movie": "Werewulf",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
+      "date": "20270104",
+      "status": "watching"
+    },
+    "23b23aaa96ee3eff": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "20270105",
+      "status": "watching"
+    },
+    "0dd04aa0dff52043": {
+      "movie": "Josephine",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
+      "date": "20270105",
+      "status": "watching"
+    },
+    "c38496e7751c209b": {
+      "movie": "The Debut",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "date": "20270105",
+      "status": "watching"
+    },
+    "4e913470b1687d71": {
+      "movie": "Werewulf",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
+      "date": "20270105",
+      "status": "watching"
+    },
+    "1ea999f7149fa242": {
+      "movie": "Artificial",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "20270111",
+      "status": "watching"
+    },
+    "e12090e9f6f083e1": {
+      "movie": "Josephine",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
+      "date": "20270111",
+      "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-21T11:32:43+05:30",
+  "last_commit_at": "2026-12-21T11:41:30+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -475,8 +535,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
-      "date": "2026-12-28"
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "date": "2027-01-11"
     }
   }
 }
