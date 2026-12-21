@@ -603,7 +603,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-21T14:01:30+05:30",
+  "last_commit_at": "2026-12-21T14:11:22+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -623,8 +623,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
-      "date": "2027-01-05"
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "2027-01-18"
     }
   }
 }
