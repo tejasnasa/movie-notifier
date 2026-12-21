@@ -459,11 +459,11 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-21T09:22:11+05:30",
+  "last_commit_at": "2026-12-21T09:31:41+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 0,
-    "last_blocked_at": "2026-12-21T09:01:12+05:30",
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-21T09:31:41+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-21T09:12:06+05:30",
     "alerted_at": "2026-12-10T08:22:43+05:30"
@@ -476,7 +476,7 @@
   "rotation": {
     "next": {
       "url": "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771",
-      "date": "2026-12-24"
+      "date": "2026-12-28"
     }
   }
 }
