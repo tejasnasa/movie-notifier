@@ -603,7 +603,7 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-25T15:41:23+05:30",
+  "last_commit_at": "2026-12-25T15:51:31+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
     "consecutive_blocks": 0,
@@ -623,8 +623,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
-      "date": "2027-01-11"
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
+      "date": "2027-01-19"
     }
   }
 }
