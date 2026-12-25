@@ -603,11 +603,11 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-26T02:11:46+05:30",
+  "last_commit_at": "2026-12-26T02:13:05+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 0,
-    "last_blocked_at": "2026-12-26T01:40:51+05:30",
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-26T02:13:05+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-26T01:51:38+05:30",
     "alerted_at": "2026-12-10T08:22:43+05:30"
@@ -624,7 +624,7 @@
   "rotation": {
     "next": {
       "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
-      "date": "2027-01-11"
+      "date": "2027-01-12"
     }
   }
 }
