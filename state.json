@@ -603,13 +603,13 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-26T00:20:52+05:30",
+  "last_commit_at": "2026-12-26T00:31:34+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 1,
+    "consecutive_blocks": 0,
     "last_blocked_at": "2026-12-26T00:20:52+05:30",
     "alerted": false,
-    "last_ok_at": "2026-12-26T00:11:28+05:30",
+    "last_ok_at": "2026-12-26T00:31:34+05:30",
     "alerted_at": "2026-12-10T08:22:43+05:30"
   },
   "posters": {
@@ -624,7 +624,7 @@
   "rotation": {
     "next": {
       "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
-      "date": "2027-01-12"
+      "date": "2027-01-19"
     }
   }
 }
