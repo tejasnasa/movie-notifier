@@ -603,11 +603,11 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2026-12-29T16:51:29+05:30",
+  "last_commit_at": "2026-12-29T17:01:17+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 0,
-    "last_blocked_at": "2026-12-29T12:00:58+05:30",
+    "consecutive_blocks": 1,
+    "last_blocked_at": "2026-12-29T17:01:17+05:30",
     "alerted": false,
     "last_ok_at": "2026-12-29T12:11:34+05:30",
     "alerted_at": "2026-12-28T20:11:02+05:30"
@@ -623,8 +623,8 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/josephine/ET00525664",
-      "date": "2027-01-05"
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/artificial/ET00526430",
+      "date": "2027-01-11"
     }
   }
 }
