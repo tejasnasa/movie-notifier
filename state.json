@@ -603,14 +603,14 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2027-01-02T03:52:30+05:30",
+  "last_commit_at": "2027-01-02T04:00:49+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 2,
-    "last_blocked_at": "2027-01-02T03:52:30+05:30",
-    "alerted": false,
+    "consecutive_blocks": 3,
+    "last_blocked_at": "2027-01-02T04:00:49+05:30",
+    "alerted": true,
     "last_ok_at": "2027-01-02T03:31:39+05:30",
-    "alerted_at": "2027-01-02T03:00:48+05:30"
+    "alerted_at": "2027-01-02T04:00:49+05:30"
   },
   "posters": {
     "https://in.bookmyshow.com/movies/delhi/dune-part-three/ET00491771": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/dune-part-three-et00491771-1796455812.jpg",
