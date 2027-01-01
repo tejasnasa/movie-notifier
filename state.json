@@ -603,11 +603,11 @@
       "status": "watching"
     }
   },
-  "last_commit_at": "2027-01-02T03:00:48+05:30",
+  "last_commit_at": "2027-01-02T03:10:57+05:30",
   "last_heartbeat_at": "2026-12-02T00:02:17+05:30",
   "cloudflare": {
-    "consecutive_blocks": 3,
-    "last_blocked_at": "2027-01-02T03:00:48+05:30",
+    "consecutive_blocks": 4,
+    "last_blocked_at": "2027-01-02T03:10:57+05:30",
     "alerted": true,
     "last_ok_at": "2027-01-02T01:31:32+05:30",
     "alerted_at": "2027-01-02T03:00:48+05:30"
@@ -623,7 +623,7 @@
   },
   "rotation": {
     "next": {
-      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/the-debut/ET00526672",
+      "url": "https://in.bookmyshow.com/movies/national-capital-region-ncr/werwulf/ET00509869",
       "date": "2027-01-04"
     }
   }
